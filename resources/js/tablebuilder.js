@@ -7,7 +7,7 @@ const NONE = 2;
 const ASC = 0;
 const DESC = 1;
 
-var TableBuilderBaseCell = {
+const TableBuilderBaseCell = {
     type: '', //column  type
     table: null, //link to table
     options: null, //parameters
@@ -199,7 +199,7 @@ var TableBuilderBaseCell = {
 /*
  Simple data cell
  */
-var TableBuilderDataCell = {
+const TableBuilderDataCell = {
     // constructor
     /*
      @param  TableBuilder table
@@ -218,7 +218,7 @@ var TableBuilderDataCell = {
 $.extend(TableBuilderDataCell, TableBuilderBaseCell);
 
 // Action(s) cell
-var TableBuilderActionCell = {
+const TableBuilderActionCell = {
     // constructor
     /*
      @param  TableBuilder table
@@ -303,7 +303,7 @@ var TableBuilderActionCell = {
 $.extend(TableBuilderActionCell, TableBuilderBaseCell);
 
 // checkbox cell
-var TableBuilderCheckboxCell = {
+const TableBuilderCheckboxCell = {
     // constructor
     /*
      @param  TableBuilder table
@@ -345,7 +345,7 @@ var TableBuilderCheckboxCell = {
 $.extend(TableBuilderCheckboxCell, TableBuilderBaseCell);
 
 // date cell
-var TableBuilderDateCell = {
+const TableBuilderDateCell = {
     // constructor
     /*
      @param  TableBuilder table
@@ -375,7 +375,7 @@ var TableBuilderDateCell = {
 $.extend(TableBuilderDateCell, TableBuilderBaseCell);
 
 // image cell
-var TableBuilderImageCell = {
+const TableBuilderImageCell = {
     // constructor
     /*
      @param  TableBuilder table
@@ -405,7 +405,7 @@ var TableBuilderImageCell = {
 $.extend(TableBuilderImageCell, TableBuilderBaseCell);
 
 // link cell
-var TableBuilderLinkCell = {
+const TableBuilderLinkCell = {
     // constructor
     /*
      @param  TableBuilder table
@@ -445,7 +445,7 @@ var TableBuilderLinkCell = {
 $.extend(TableBuilderLinkCell, TableBuilderBaseCell);
 
 // mail cell
-var TableBuilderMailCell = {
+const TableBuilderMailCell = {
     // constructor
     /*
      @param  TableBuilder table
@@ -480,7 +480,7 @@ var TableBuilderMailCell = {
 $.extend(TableBuilderMailCell, TableBuilderBaseCell);
 
 // numeric cell
-var TableBuilderNumericCell = {
+const TableBuilderNumericCell = {
     // constructor
     /*
      @param  TableBuilder table
@@ -536,7 +536,7 @@ var TableBuilderNumericCell = {
 $.extend(TableBuilderNumericCell, TableBuilderBaseCell);
 
 // status cell
-var TableBuilderStatusCell = {
+const TableBuilderStatusCell = {
     // constructor
     /*
      @param  TableBuilder table
@@ -561,7 +561,7 @@ var TableBuilderStatusCell = {
 $.extend(TableBuilderStatusCell, TableBuilderBaseCell);
 
 // main table builder
-var TableBuilder = {
+const TableBuilder = {
     modecard: false,
     showcardmode: true,
     url: null, // url of function
@@ -856,34 +856,34 @@ var TableBuilder = {
             for (var i = 0; i < this.cols.length; i++) {
                 switch (this.cols[i].type) {
                     case 'data':
-                        var obj = Object.create(TableBuilderDataCell);
+                        const obj = Object.create(TableBuilderDataCell);
                         break;
                     case 'action':
-                        var obj = Object.create(TableBuilderActionCell);
+                        const obj = Object.create(TableBuilderActionCell);
                         break;
                     case 'checkbox':
-                        var obj = Object.create(TableBuilderCheckboxCell);
+                        const obj = Object.create(TableBuilderCheckboxCell);
                         break;
                     case 'color':
-                        var obj = Object.create(TableBuilderColorCell);
+                        const obj = Object.create(TableBuilderColorCell);
                         break;
                     case 'date':
-                        var obj = Object.create(TableBuilderDateCell);
+                        const obj = Object.create(TableBuilderDateCell);
                         break;
                     case 'image':
-                        var obj = Object.create(TableBuilderImageCell);
+                        const obj = Object.create(TableBuilderImageCell);
                         break;
                     case 'link':
-                        var obj = Object.create(TableBuilderLinkCell);
+                        const obj = Object.create(TableBuilderLinkCell);
                         break;
                     case 'mail':
-                        var obj = Object.create(TableBuilderMailCell);
+                        const obj = Object.create(TableBuilderMailCell);
                         break;
                     case 'numeric':
-                        var obj = Object.create(TableBuilderNumericCell);
+                        const obj = Object.create(TableBuilderNumericCell);
                         break;
                     case 'status':
-                        var obj = Object.create(TableBuilderStatusCell);
+                        const obj = Object.create(TableBuilderStatusCell);
                         break;
                     default:
                         throw 'Unknown column type';
@@ -1259,13 +1259,13 @@ var TableBuilder = {
      */
     $.fn.tablebuilder = function (url, cols, options, params) {
         return this.each(function () {
-            var element = $(this);
+            const element = $(this);
             if (element.prop('tagName') != 'DIV')
                 throw 'not a DIV';
             // Return early if this element already has a plugin instance
             if (element.data('tablebuilder'))
                 return element.data('tablebuilder');
-            var tablebuilder = Object.create(TableBuilder);
+            const tablebuilder = Object.create(TableBuilder);
             tablebuilder.init(this, url, cols, options, params);
             // pass options to plugin constructor
             element.data('tablebuilder', tablebuilder);
