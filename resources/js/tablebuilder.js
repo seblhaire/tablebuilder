@@ -618,6 +618,9 @@ const TableBuilder = {
         this.mainDiv = $('#' + this.divid);
         this.tableParams = params;
         this.selectors = [];
+        this.columns = [];
+        this.columnnames = [];
+        this.sortCells = [];
         this.data = [];
         this.iTotalLines = 0;
         this.iNbPages = 0;
@@ -854,36 +857,37 @@ const TableBuilder = {
     defineColumns: function () {
         if (this.cols.length > 0) {
             for (var i = 0; i < this.cols.length; i++) {
+                const obj;
                 switch (this.cols[i].type) {
                     case 'data':
-                        const obj = Object.create(TableBuilderDataCell);
+                        obj = Object.create(TableBuilderDataCell);
                         break;
                     case 'action':
-                        const obj = Object.create(TableBuilderActionCell);
+                        obj = Object.create(TableBuilderActionCell);
                         break;
                     case 'checkbox':
-                        const obj = Object.create(TableBuilderCheckboxCell);
+                        obj = Object.create(TableBuilderCheckboxCell);
                         break;
                     case 'color':
-                        const obj = Object.create(TableBuilderColorCell);
+                        obj = Object.create(TableBuilderColorCell);
                         break;
                     case 'date':
-                        const obj = Object.create(TableBuilderDateCell);
+                        obj = Object.create(TableBuilderDateCell);
                         break;
                     case 'image':
-                        const obj = Object.create(TableBuilderImageCell);
+                        obj = Object.create(TableBuilderImageCell);
                         break;
                     case 'link':
-                        const obj = Object.create(TableBuilderLinkCell);
+                        obj = Object.create(TableBuilderLinkCell);
                         break;
                     case 'mail':
-                        const obj = Object.create(TableBuilderMailCell);
+                        obj = Object.create(TableBuilderMailCell);
                         break;
                     case 'numeric':
-                        const obj = Object.create(TableBuilderNumericCell);
+                        obj = Object.create(TableBuilderNumericCell);
                         break;
                     case 'status':
-                        const obj = Object.create(TableBuilderStatusCell);
+                        obj = Object.create(TableBuilderStatusCell);
                         break;
                     default:
                         throw 'Unknown column type';
