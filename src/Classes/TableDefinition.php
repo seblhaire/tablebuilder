@@ -103,15 +103,12 @@ class TableDefinition {
     }
 
     private function printInitValues(): string {
-        if (count($this->initValues) > 0){
-
-
+        if (count($this->initValues) > 0) {
             return "{" . 
                 TableParams::Itemsperpage->value . ': ' . ($this->initValues[TableParams::Itemsperpage->value] ?? $this->aOptions['itemsperpage']) . ',' . 
                 TableParams::Start->value . ': ' . ($this->initValues[TableParams::Start->value] ??  0) . ',' .
                 TableParams::Sortby->value . ': "' . ($this->initValues[TableParams::Sortby->value] ?? ''). '",' . 
-                TableParams::Searchterm->value . ': "' . ($this->initValues[TableParams::Searchterm->value] ?? ''). '"}';
-                
+                TableParams::Searchterm->value . ': "' . ($this->initValues[TableParams::Searchterm->value] ?? ''). '"}';         
         } else{
             return "{" . 
                 TableParams::Itemsperpage->value . ': ' . $this->aOptions['itemsperpage'] . ',' . 
@@ -119,7 +116,6 @@ class TableDefinition {
                 TableParams::Sortby->value . ': "",' . 
                 TableParams::Searchterm->value . ': ""}';
         }
-        
     }
 
     private function printColumns(): string {
