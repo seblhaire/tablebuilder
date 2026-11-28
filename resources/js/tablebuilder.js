@@ -857,37 +857,36 @@ const TableBuilder = {
     defineColumns: function () {
         if (this.cols.length > 0) {
             for (var i = 0; i < this.cols.length; i++) {
-                const obj = {};
                 switch (this.cols[i].type) {
                     case 'data':
-                        obj = Object.create(TableBuilderDataCell);
+                        var obj = Object.create(TableBuilderDataCell);
                         break;
                     case 'action':
-                        obj = Object.create(TableBuilderActionCell);
+                        var obj = Object.create(TableBuilderActionCell);
                         break;
                     case 'checkbox':
-                        obj = Object.create(TableBuilderCheckboxCell);
+                        var obj = Object.create(TableBuilderCheckboxCell);
                         break;
                     case 'color':
-                        obj = Object.create(TableBuilderColorCell);
+                        var obj = Object.create(TableBuilderColorCell);
                         break;
                     case 'date':
-                        obj = Object.create(TableBuilderDateCell);
+                        var obj = Object.create(TableBuilderDateCell);
                         break;
                     case 'image':
-                        obj = Object.create(TableBuilderImageCell);
+                        var obj = Object.create(TableBuilderImageCell);
                         break;
                     case 'link':
-                        obj = Object.create(TableBuilderLinkCell);
+                        var obj = Object.create(TableBuilderLinkCell);
                         break;
                     case 'mail':
-                        obj = Object.create(TableBuilderMailCell);
+                        var obj = Object.create(TableBuilderMailCell);
                         break;
                     case 'numeric':
-                        obj = Object.create(TableBuilderNumericCell);
+                        var obj = Object.create(TableBuilderNumericCell);
                         break;
                     case 'status':
-                        obj = Object.create(TableBuilderStatusCell);
+                        var obj = Object.create(TableBuilderStatusCell);
                         break;
                     default:
                         throw 'Unknown column type';
