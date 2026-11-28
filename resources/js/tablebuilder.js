@@ -857,7 +857,7 @@ const TableBuilder = {
     defineColumns: function () {
         if (this.cols.length > 0) {
             for (var i = 0; i < this.cols.length; i++) {
-                const obj;
+                const obj = {};
                 switch (this.cols[i].type) {
                     case 'data':
                         obj = Object.create(TableBuilderDataCell);
