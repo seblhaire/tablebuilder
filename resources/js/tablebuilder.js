@@ -856,34 +856,34 @@ var TableBuilder = {
             for (var i = 0; i < this.cols.length; i++) {
                 switch (this.cols[i].type) {
                     case 'data':
-                        var obj = Object.create(TableBuilderDataCell);
+                        var obj = new TableBuilderDataCell;
                         break;
                     case 'action':
-                        var obj = Object.create(TableBuilderActionCell);
+                        var obj = new TableBuilderActionCell;
                         break;
                     case 'checkbox':
-                        var obj = Object.create(TableBuilderCheckboxCell);
+                        var obj = new TableBuilderCheckboxCell;
                         break;
                     case 'color':
-                        var obj = Object.create(TableBuilderColorCell);
+                        var obj = new TableBuilderColorCell;
                         break;
                     case 'date':
-                        var obj = Object.create(TableBuilderDateCell);
+                        var obj = new TableBuilderDateCell;
                         break;
                     case 'image':
-                        var obj = Object.create(TableBuilderImageCell);
+                        var obj = new TableBuilderImageCell;
                         break;
                     case 'link':
-                        var obj = Object.create(TableBuilderLinkCell);
+                        var obj = new TableBuilderLinkCell;
                         break;
                     case 'mail':
-                        var obj = Object.create(TableBuilderMailCell);
+                        var obj = new TableBuilderMailCell;
                         break;
                     case 'numeric':
-                        var obj = Object.create(TableBuilderNumericCell);
+                        var obj = new TableBuilderNumericCell;
                         break;
                     case 'status':
-                        var obj = Object.create(TableBuilderStatusCell);
+                        var obj = new TableBuilderStatusCell;
                         break;
                     default:
                         throw 'Unknown column type';
@@ -1250,19 +1250,11 @@ var TableBuilder = {
     }
 };
 
-
-if (typeof Object.create !== 'function') {
-    Object.create = function (o) {
-        function F() { } // optionally move this outside the declaration and into a closure if you need more speed.
-        F.prototype = o;
-        return new F();
-    };
-}
 // table builder function
 (function ($) {
     /*
      @param string url url for table builder
-     @param array cols table columns
+     @param arraybject cols table columns
      @params object options
      */
     $.fn.tablebuilder = function (url, cols, options, params) {
@@ -1271,12 +1263,12 @@ if (typeof Object.create !== 'function') {
             if (element.prop('tagName') != 'DIV')
                 throw 'not a DIV';
             // Return early if this element already has a plugin instance
-            if (element.data('mytable'))
-                return element.data('mytable');
-            var mytable = Object.create(TableBuilder);
-            mytable.init(this, url, cols, options, params);
+            if (element.data('tablebuilder'))
+                return element.data('tablebuilder');
+            var tablebuilder = new TableBuilder;
+            tablebuilder.init(this, url, cols, options, params);
             // pass options to plugin constructor
-            element.data('tablebuilder', mytable);
+            element.data('tablebuilder', tablebuilder);
         });
     };
 
