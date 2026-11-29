@@ -119,6 +119,7 @@ return [
         'updateurl' => false,
         'getattribute' => 'tables',
         'searchable' => true,
+        'usetrigger' => false,
         'rowcontextualtrigger' => 'trclass',
         'itemsperpage' => 20, // 0 for no pagination
         'pagechoices' => [
