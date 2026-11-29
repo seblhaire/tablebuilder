@@ -180,7 +180,7 @@ class TableDefinition {
         $sStr .= ", cardselector : '" . $this->aOptions['cardselector'] . "'";
         $sStr .= ", cardcontentclass : '" . $this->aOptions['cardcontentclass'] . "'";
         $sStr .= ", cardfooter : '" . $this->aOptions['cardfooter'] . "'";
-        $sStr .= ", usetrigger : '" . ($this->aOptions['usetrigger'] == true ? 'true' : 'false');
+        $sStr .= ", usetrigger : " . ($this->aOptions['usetrigger'] == true ? 'true' : 'false');
         $sStr .= ", rowcontextualtrigger : '" . $this->aOptions['rowcontextualtrigger'] . "'";
         $sStr .= ", ajaximgname : '" . $this->aOptions['ajaximgname'] . "'";
         $sStr .= ", uparrow : '" . $this->aOptions['uparrow'] . "'";
