@@ -991,7 +991,7 @@ const TableBuilder = {
         this.tableBody.html('');
         this.selectors = [];
         var trigger = '';
-        if (this.options.usetrigger != true && this.options.rowcontextualtrigger.length > 0) {
+        if (this.options.usetrigger == true && this.options.rowcontextualtrigger.length > 0) {
             trigger = this.options.rowcontextualtrigger;
         }
         for (var i = 0; i < this.data.length; i++) {
