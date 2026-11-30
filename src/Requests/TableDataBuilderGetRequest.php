@@ -8,6 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 use Seblhaire\TableBuilder\Enums\TableParams;
+use Seblhaire\TableBuilder\Rules\AllowedKeys;
 
 class TableDataBuilderGetRequest extends FormRequest {
 	
@@ -40,7 +41,7 @@ class TableDataBuilderGetRequest extends FormRequest {
 
     public function rules() : array{
     	$rules = [];
-    	$rules[config('tablebuilder.table.getattribute')] = ['sometimes', 'array', 'required_array_keys:' . implode(',',$this->tableNames)];
+    	$rules[config('tablebuilder.table.getattribute')] = ['sometimes', 'array', new AllowedKeys($this->tableNames)];
     	$subfield = config('tablebuilder.table.getattribute') . '.*';
     	foreach ($this->mandatoryParams as $key => $values){
     		$rules[$subfield . '.' . $key] = $values;
