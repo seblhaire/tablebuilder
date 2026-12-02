@@ -154,8 +154,11 @@ const TableBuilderBaseCell = {
         }
         self.table.tableParams.sortBy = self.setOrderQuery();
         self.displayarrows();
-        self.table.setUrl();
-        self.table.reload();
+        if (!self.table.options.updateurl) {
+            self.table.reload();
+        }else{
+            self.table.callUrl();
+        }
     },
     buildContainer: function(lineIndex) {
         if (this.table.modecard){
@@ -660,19 +663,17 @@ const TableBuilder = {
             this.iCurrentPage = (this.tableParams.start / this.tableParams.itemsperpage) + 1;
         }
     },
-    setUrl: function() {
-        if (this.options.updateurl) {
-            let url = window.location.origin + window.location.pathname + '?';
-            let params = new URLSearchParams(window.location.search);
-            if (params.has(this.options.getattribute)){
-                var jObj = JSON.parse(params.get(this.options.getattribute));
-            } else{
-                var jObj = {};
-            }
-            jObj[this.divid] = this.buildParams();
-            params.set(this.options.getattribute, JSON.stringify(jObj));
-            history.pushState({}, "", url + params.toString());
+    callUrl: function() {
+        let url = window.location.origin + window.location.pathname + '?';
+        let params = new URLSearchParams(window.location.search);
+        if (params.has(this.options.getattribute)){
+            var jObj = JSON.parse(params.get(this.options.getattribute));
+        } else{
+            var jObj = {};
         }
+        jObj[this.divid] = this.buildParams();
+        params.set(this.options.getattribute, JSON.stringify(jObj));
+        window.location.href = url + params.toString();
     }, 
     // image to be displayed on table load
     buildAjaxImg: function () {
@@ -684,7 +685,6 @@ const TableBuilder = {
             this.searchinput.val('');
         }
         this.tableParams.searchTerm = '';
-        this.setUrl();
     },
     // reset table page to 1
     resettablepage: function () {
@@ -696,13 +696,18 @@ const TableBuilder = {
     },
     // reset input click
     resetinputclick: function (event) {
-        event.data.self.resetsearchterm();
-        event.data.self.resettablepage();
-        event.data.self.reload();
+        var self = event.data.self;
+        self.resetsearchterm();
+        self.resettablepage();
+        if (!self.options.updateurl) {
+            self.reload();
+        }else{
+            self.callUrl();
+        }
     },
-    switchMode: function(e){
-        self = e.data.self;
-        self.modecard = e.data.modecard;
+    switchMode: function(event){
+        var self = event.data.self;
+        self.modecard = event.data.modecard;
         if (self.modecard){
             self.modeTableBtn.show();
             self.modeCardBtn.hide();
@@ -846,12 +851,14 @@ const TableBuilder = {
     },
     // event on search input change everytime a character is added/removes
     searchInputChange: function (event) {
-        //if (event.data.self.searchinput.val().length > 0){
-        event.data.self.tableParams.searchTerm = event.data.self.searchinput.val();
-        event.data.self.resettablepage();
-        event.data.self.setUrl();
-        event.data.self.reload();
-        //}
+        var self = event.data.self;
+        self.tableParams.searchTerm = self.searchinput.val();
+        self.resettablepage();
+        if (!self.options.updateurl) {
+            self.reload();
+        }else{
+            self.callUrl();
+        }
     },
     // builds columns object
     defineColumns: function () {
@@ -1063,8 +1070,11 @@ const TableBuilder = {
     selectpage: function (i) {
         this.iCurrentPage = i;
         this.tableParams.start = (this.iCurrentPage * this.options.itemsperpage) - this.options.itemsperpage;
-        this.setUrl();
-        this.reload();
+        if (!this.options.updateurl) {
+            this.reload();
+        }else{
+            this.callUrl();
+        }
     },
     // do pagination div
     doPagination: function () {
@@ -1134,16 +1144,19 @@ const TableBuilder = {
         }
     },
     // event if items per page changed
-    changeItemsPerPage: function (e) {
-        self = e.data.self;
+    changeItemsPerPage: function (event) {
+        var self = event.data.self;
         self.options.itemsperpage = $(this).children('option:selected').val();
         self.resettablepage();
         self.tableParams.itemsperpage = self.options.itemsperpage;
         if (self.options.eltsPerPageChngCallback != undefined) {
             self.options.eltsPerPageChngCallback(self.options.itemsperpage);
         }
-        self.setUrl();
-        self.reload();
+        if (!self.options.updateurl) {
+            self.reload();
+        }else{
+            self.callUrl();
+        }
     },
     applyaction: function(action) {
         for (var i = 0; i < this.selectors.length; i++) {
