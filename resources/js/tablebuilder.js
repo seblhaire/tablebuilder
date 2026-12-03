@@ -676,7 +676,7 @@ const TableBuilder = {
             var jObj = {};
         }
         jObj[this.divid] = this.buildParams();
-        jObj[this.divid]['mode'] = (this.options.modecard == true ? 'card' : 'table');
+        jObj[this.divid]['mode'] = (this.modecard == true ? 'card' : 'table');
         params.set(this.options.getattribute, JSON.stringify(jObj));
         window.location.href = url + params.toString();
     }, 
