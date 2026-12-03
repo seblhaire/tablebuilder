@@ -108,14 +108,14 @@ class TableDefinition {
                 TableParams::Itemsperpage->value . ': ' . ($this->initValues[TableParams::Itemsperpage->value] ?? $this->aOptions['itemsperpage']) . ',' . 
                 TableParams::Start->value . ': ' . ($this->initValues[TableParams::Start->value] ??  0) . ',' .
                 TableParams::Sortby->value . ': "' . ($this->initValues[TableParams::Sortby->value] ?? ''). '",' . 
-                TableParams::Searchterm->value . ': "' . ($this->initValues[TableParams::Searchterm->value] ?? ''). '","mode":"' . 
+                TableParams::Searchterm->value . ': "' . ($this->initValues[TableParams::Searchterm->value] ?? ''). '",mode:"' . 
                 ($this->initValues['mode'] ?? ($this->aOptions['modecard'] == true ? 'card' : 'table')) . '"}';         
         } else{
             return "{" . 
                 TableParams::Itemsperpage->value . ': ' . $this->aOptions['itemsperpage'] . ',' . 
                 TableParams::Start->value . ': ' . 0 . ',' .
                 TableParams::Sortby->value . ': "",' . 
-                TableParams::Searchterm->value . ': "","mode":"' . ($this->aOptions['modecard'] == true ? 'card' : 'table')) .'"}';
+                TableParams::Searchterm->value . ': "",mode:"' . ($this->aOptions['modecard'] == true ? 'card' : 'table') . '"}';
         }
     }
 
