@@ -615,11 +615,9 @@ const TableBuilder = {
     init: function (element, url, cols, options, params) {
         this.url = url;
         this.cols = cols;
-        this.options = options;
         this.divid = element.id;
         this.tableid = this.divid + '_table';
         this.mainDiv = $('#' + this.divid);
-        this.tableParams = params;
         this.selectors = [];
         this.columns = [];
         this.columnnames = [];
@@ -629,18 +627,30 @@ const TableBuilder = {
         this.iNbPages = 0;
         this.columnIndex = -1;
         this.lineIndex = -1;
-        this.aTabsQueries = new Array();
+        this.options = options;
         this.showcardmode = this.options.showcardmode;
-        this.modecard = (this.tableParams.mode === 'card');
+        this.setInitTables(params);
+        this.aTabsQueries = new Array();
         this.setCurrentPage();
         this.defineColumns();
-        if (this.showcardmode && this.options.automode){
-            $( window ).on('resize', {self : this}, this.resize)
-            this.adaptdisplay(false);
-        } else {
-            this.modecard = this.options.modecard;
-        }
         this.display();
+    },
+    setInitTables: function(params){
+        if (params == {}){
+            this.tableParams.itemsperpage = this.options.itemsperpage;
+            this.tableParams.start = 0;
+            this.tableParams.searchTerm = '';
+            this.tableParams.sortBy = '';
+            this.tableParams.mode = this.options.modecard == true ? 'card' : 'table';
+            if (this.showcardmode && this.options.automode){
+                $( window ).on('resize', {self : this}, this.resize)
+                this.adaptdisplay(false);
+            } else {
+                this.modecard = this.options.modecard;
+            }
+        } else {
+            this.tableParams = params;
+        }
     },
     adaptdisplay: function(display){
         var oldmode = this.modecard;

@@ -97,8 +97,8 @@ class TableDefinition {
 
     public function printJsInit(): string {
         
-        $sStr = "$('#" . $this->sTableElement . "').tablebuilder('" . $this->url . "', " . $this->printColumns() . ",";
-        $sStr .= $this->printOptions() . "," .  $this->printInitValues().");";
+        $sStr = "$('#" . $this->sTableElement . "').tablebuilder('" . $this->url . "', " . $this->printColumns() . ",\n";
+        $sStr .= $this->printOptions() . ",\n" .  $this->printInitValues().");";
         return $sStr;
     }
 
@@ -111,11 +111,7 @@ class TableDefinition {
                 TableParams::Searchterm->value . ': "' . ($this->initValues[TableParams::Searchterm->value] ?? ''). '",mode:"' . 
                 ($this->initValues['mode'] ?? ($this->aOptions['modecard'] == true ? 'card' : 'table')) . '"}';         
         } else{
-            return "{" . 
-                TableParams::Itemsperpage->value . ': ' . $this->aOptions['itemsperpage'] . ',' . 
-                TableParams::Start->value . ': ' . 0 . ',' .
-                TableParams::Sortby->value . ': "",' . 
-                TableParams::Searchterm->value . ': "",mode:"' . ($this->aOptions['modecard'] == true ? 'card' : 'table') . '"}';
+            return "{}";
         }
     }
 
