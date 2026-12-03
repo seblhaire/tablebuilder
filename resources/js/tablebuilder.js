@@ -575,7 +575,7 @@ const TableBuilder = {
     mainDiv: null, // table div object
     heads: null,
     bottoms: null,
-    tableParams: null, // parameters posted to url
+    tableParams: {}, // parameters posted to url
     paginationtd: null, // div for pagination
     paginationtd2 : null,
     filterdiv : null,
@@ -636,12 +636,14 @@ const TableBuilder = {
         this.display();
     },
     setInitTables: function(params){
-        if (params == {}){
-            this.tableParams.itemsperpage = this.options.itemsperpage;
-            this.tableParams.start = 0;
-            this.tableParams.searchTerm = '';
-            this.tableParams.sortBy = '';
-            this.tableParams.mode = this.options.modecard == true ? 'card' : 'table';
+        if (params.itemsperpage == undefined){
+            this.tableParams = {
+                itemsperpage : this.options.itemsperpage, 
+                start:0,
+                searchTerm:"", 
+                sortBy:"",
+                mode: this.options.modecard == true ? "card" : "table"
+            }
             if (this.showcardmode && this.options.automode){
                 $( window ).on('resize', {self : this}, this.resize)
                 this.adaptdisplay(false);
