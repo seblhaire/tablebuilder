@@ -650,7 +650,11 @@ const TableBuilder = {
             this.modecard = false;
         }
         if (display && oldmode != this.modecard){
-            this.display();
+            if (!this.options.updateurl) {
+                this.reload();
+            }else{
+                this.callUrl();
+            }
         }
     },
     resize: function(e) {
@@ -716,7 +720,11 @@ const TableBuilder = {
             self.modeTableBtn.hide();
             self.modeCardBtn.show();
         }
-        self.display();
+        if (!self.options.updateurl) {
+            self.reload();
+        }else{
+            self.callUrl();
+        }
     },
     dofilterdivid: function() {
         if (this.options.filterdivid != undefined){
