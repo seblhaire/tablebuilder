@@ -631,7 +631,7 @@ const TableBuilder = {
         this.lineIndex = -1;
         this.aTabsQueries = new Array();
         this.showcardmode = this.options.showcardmode;
-        this.modecard = this.options.modecard;
+        this.modecard = (this.tableParams.mode === 'card');
         this.setCurrentPage();
         this.defineColumns();
         if (this.showcardmode && this.options.automode){
@@ -672,6 +672,7 @@ const TableBuilder = {
             var jObj = {};
         }
         jObj[this.divid] = this.buildParams();
+        jObj[this.divid]['mode'] = (this.options.modecard == true ? 'card' : 'table'));
         params.set(this.options.getattribute, JSON.stringify(jObj));
         window.location.href = url + params.toString();
     }, 

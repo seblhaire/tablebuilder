@@ -16,7 +16,8 @@ class TableDataBuilderGetRequest extends FormRequest {
 	    TableParams::Itemsperpage->value => 'numeric',
 	    TableParams::Sortby->value => 'string|nullable',
 	    TableParams::Start->value => 'numeric',
-	    TableParams::Searchterm->value => 'string|nullable'
+	    TableParams::Searchterm->value => 'string|nullable',
+        'mode' => 'string|in:card,table',
     ];
 
     public $tableNames = [];
