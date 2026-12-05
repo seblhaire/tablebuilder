@@ -652,6 +652,10 @@ const TableBuilder = {
             }
         } else {
             this.tableParams = params;
+            this.modecard = (params.mode == 'card');
+            if (this.showcardmode && this.options.automode){
+                $( window ).on('resize', {self : this}, this.resize);
+            }
         }
     },
     adaptdisplay: function(display){
