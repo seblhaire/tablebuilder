@@ -583,6 +583,7 @@ const TableBuilder = {
     modeTableBtn: null,
     modeCardBtn: null,
     filterBtn: null,
+    sortBtn: null,
     tableBody: null, // table body element
     tableFoot: null, // table footer element
     tableFootButtons: null,
@@ -782,6 +783,10 @@ const TableBuilder = {
             this.filterBtn = $('<em/>').addClass(this.options.filterbtn).attr('title', this.options.togglefilters).on('click', {self: this}, this.togglefilters);
             this.heads.append(this.filterdiv);
             this.toggletd.append(this.filterBtn);
+        }
+        if (this.modecard){
+            this.sortBtn =  $('<em/>').addClass(this.options.sortbtn).on('click', {self: this}, this.togglefilters);
+            this.toggletd.append(this.sortBtn);
         }
         if (this.options.searchable) {
             this.searchinput = $('<input/>').attr('type', 'text').attr('id', this.divid + '_searchinput')

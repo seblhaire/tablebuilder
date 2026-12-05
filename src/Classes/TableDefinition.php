@@ -162,6 +162,7 @@ class TableDefinition {
         $sStr .= ", togglebtnclass : '" . $this->aOptions['togglebtnclass'] . "'";
         $sStr .= ", modetablebtn : '" . $this->aOptions['modetablebtn'] . "'";
         $sStr .= ", modecardbtn : '" . $this->aOptions['modecardbtn'] . "'";
+        $sStr .= ", sortbtn: '" . $this->aOptions['sortbtn'] . "'";
         $sStr .= ", filterbtn : '" . $this->aOptions['filterbtn'] . "'";
         if (isset($this->aOptions['filterdivid'])) {
             $sStr .= ", filterdivid : '" . $this->aOptions['filterdivid'] . "'";
