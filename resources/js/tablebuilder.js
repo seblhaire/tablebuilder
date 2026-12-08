@@ -154,6 +154,8 @@ const TableBuilderBaseCell = {
         }
         self.table.tableParams.sortBy = self.setOrderQuery();
         self.displayarrows();
+        self.table.currentcolumnsort = self.mapToData;
+        self.table.currentorder = self.sortStatus;
         if (!self.table.options.updateurl) {
             self.table.reload();
         }else{
@@ -591,6 +593,8 @@ const TableBuilder = {
     sortCells: {},
     defaultcolumn : null,
     defaultorder: null,
+    currentcolumnsort: null,
+    currentorder: null,
     tableHead: null, // table header element
     searchinput: null, // search input element
     selpage: null, // page selector element
@@ -634,6 +638,7 @@ const TableBuilder = {
         this.aTabsQueries = new Array();
         this.setCurrentPage();
         this.defineColumns();
+        this.setSortColumns();
         this.display();
     },
     setInitTables: function(params){
@@ -658,6 +663,16 @@ const TableBuilder = {
                 $( window ).on('resize', {self : this}, this.resize);
             }
         }
+    },
+    setSortColumns: function(){
+        var pars = this.tableParams.sortBy.split(';');
+        if (Array.isArray(pars)){
+            pars = pars[0].split(':');
+        } else{
+            pars = pars.split(':');
+        }
+        this.currentcolumnsort = pars[0];
+        this.currentorder = pars[1] == 'asc' ? ASC : DESC;;   
     },
     adaptdisplay: function(display){
         var oldmode = this.modecard;
@@ -750,8 +765,8 @@ const TableBuilder = {
             return '#' + this.divid + '_filters';
         }
     },
-    togglefilters: function(e){
-        e.data.self.filterdiv.toggle();
+    togglefilters: function(event){
+        event.data.self.filterdiv.toggle();
     },
     resetdisplay: function(){
         if (this.options.buildfilters){
@@ -766,11 +781,20 @@ const TableBuilder = {
         let inputCsrf = $('<input/>').attr('type', 'hidden').attr('id', this.tableid + '_csrf').val(this.options.csrf);
         this.heads = $('<form/>').attr('action', '').append(inputCsrf).append(table);
         this.paginationtd = $('<td></td>').attr('id', this.divid + '_pagination').addClass(this.options.paginationclass);
-        this.toggletd = $('<td></td>').addClass(this.options.togglebtnclass);
+        this.toggletd = this._doButtons();
+        if (this.options.searchable) { 
+            headline.append(this._doSearchTD());
+        }
+        headline.append(this.toggletd).append(this.paginationtd);
+        this.mainDiv.append(this.heads);
+    },
+    _doButtons: function(){
+        var toggle = $('<td/>').addClass(this.options.togglebtnclass);
+        var buttondiv = $('<div/>').addClass("btn-group");
         if (this.showcardmode){
-            this.modeTableBtn = $('<em>').attr('id', this.divid + '_mode_table_btn')
+            this.modeTableBtn = $('<em>').attr('id', this.divid + '_mode_table_btn').attr('type', 'button')
                 .addClass(this.options.modetablebtn).attr('title', this.options.tableModeLabel).on('click', {self: this, modecard: false}, this.switchMode);
-            this.modeCardBtn = $('<em>').attr('id', this.divid + '_mode_card_btn').
+            this.modeCardBtn = $('<em>').attr('id', this.divid + '_mode_card_btn').attr('type', 'button').
                 addClass(this.options.modecardbtn).attr('title', this.options.cardModeLabel).on('click', {self: this, modecard: true}, this.switchMode);
             if (this.modecard){
                 this.modeCardBtn.hide();
@@ -778,30 +802,59 @@ const TableBuilder = {
                 this.modeTableBtn.hide();
             }
         }
-        this.toggletd.append(this.modeTableBtn).append(this.modeCardBtn);
+        buttondiv.append(this.modeTableBtn).append(this.modeCardBtn);
         if (this.options.buildfilters){
-            this.filterBtn = $('<em/>').addClass(this.options.filterbtn).attr('title', this.options.togglefilters).on('click', {self: this}, this.togglefilters);
+            this.filterBtn = $('<em/>').addClass(this.options.filterbtn).attr('type', 'button').attr('title', this.options.togglefilters).on('click', {self: this}, this.togglefilters);
             this.heads.append(this.filterdiv);
-            this.toggletd.append(this.filterBtn);
+            buttondiv.append(this.filterBtn);
         }
         if (this.modecard){
-            this.sortBtn =  $('<em/>').addClass(this.options.sortbtn).on('click', {self: this}, this.togglefilters);
-            this.toggletd.append(this.sortBtn);
+            this._doSortButton(buttondiv);
         }
-        if (this.options.searchable) {
-            this.searchinput = $('<input/>').attr('type', 'text').attr('id', this.divid + '_searchinput')
+        toggle.append(buttondiv);
+        return toggle;
+    },
+    _doSortButton: function(div){
+        this.sortBtn = $('<em/>').addClass(this.options.sortbtn).attr("data-bs-toggle", "dropdown");
+        const ul = $('<ul/>').addClass('TableBuilderSort dropdown-menu');
+        const self = this;
+        for (var field in this.sortCells){
+            $.each([ASC, DESC], function(i, order){
+                var arrow = $('<em/>').addClass(order == ASC ? self.options.uparrow : self.options.downarrow);
+                var li = $('<li/>');
+                var a = $('<a/>').addClass("dropdown-item").attr('href', '#').append(self.columnnames[field].options.title + ' ').append(arrow).
+                    on('click', {self : self, sortstr : self.sortCells[field][order], field : field, order: order}, self.cardSort);
+                if (self.currentcolumnsort == field && self.currentorder == order){
+                    li.addClass('active');
+                }
+                li.append(a);''
+                ul.append(li);
+            });
+        }
+        div.append(this.sortBtn).append(ul);
+        
+    },
+    _doSearchTD: function(){
+        this.searchinput = $('<input/>').attr('type', 'text').attr('id', this.divid + '_searchinput')
                     .attr('placeholder', this.options.searchLabel).addClass(this.options.searchinputclass).val(this.tableParams.searchTerm);
-            this.searchinput.on('keyup', {self: this}, this.searchInputChange);
-            let xicon = $('<em/>').addClass("fa-solid fa-circle-xmark");
-            let resetButton = $('<button/>').addClass(this.options.searchresetbuttonclass).attr('type', 'button').attr('id', this.divid + '_searchresetbtn')
-                    .attr('title', this.options.searchresetlabel).append(xicon).on('click', {self: this}, this.resetinputclick);
-            let resetbuttondiv = $('<div/>').addClass(this.options.searchresetbuttondivclass).append(resetButton);
-            let searchinputgrpclass = $('<div/>').addClass(this.options.searchinputgrpclass).append(this.searchinput).append(resetbuttondiv);
-            let searchtd = $('<td></td>').attr('id', this.divid + '_search').addClass(this.options.searchdivclass).append(searchinputgrpclass);
-            headline.append(searchtd);
+        this.searchinput.on('keyup', {self: this}, this.searchInputChange);
+        let xicon = $('<em/>').addClass("fa-solid fa-circle-xmark");
+        let resetButton = $('<button/>').addClass(this.options.searchresetbuttonclass).attr('type', 'button').attr('id', this.divid + '_searchresetbtn')
+                .attr('title', this.options.searchresetlabel).append(xicon).on('click', {self: this}, this.resetinputclick);
+        let resetbuttondiv = $('<div/>').addClass(this.options.searchresetbuttondivclass).append(resetButton);
+        let searchinputgrpclass = $('<div/>').addClass(this.options.searchinputgrpclass).append(this.searchinput).append(resetbuttondiv);
+        return $('<td></td>').attr('id', this.divid + '_search').addClass(this.options.searchdivclass).append(searchinputgrpclass);
+    },
+    cardSort: function(event){
+        self = event.data.self;
+        self.tableParams.sortBy = event.data.sortstr;
+        self.currentcolumnsort = event.data.field;
+        self.currentorder = event.data.order;
+        if (!self.options.updateurl) {
+            self.reload();
+        }else{
+            self.callUrl();
         }
-        headline.append(this.toggletd).append(this.paginationtd);
-        this.mainDiv.append(this.heads);
     },
     printAfterTable: function(){
         let bottomline = $('<tr></tr>');
@@ -1009,10 +1062,14 @@ const TableBuilder = {
             if (name != '' && this.columnnames[name] != undefined &&  this.columnnames[name].options.sortable){
                 this.columnnames[name].sortStatus = (sortorder == 'asc' ? ASC : DESC);
                 this.columnnames[name].displayarrows();
+                this.currentcolumnsort = name;
+                this.currentorder = this.columnnames[name].sortStatus;
             } else {
                 this.columnnames[this.defaultcolumn].sortStatus = this.defaultorder
                 this.columnnames[this.defaultcolumn].displayarrows();;
                 this.tableParams.sortBy = this.getColumnOrder(this.defaultcolumn, this.defaultorder);
+                this.currentcolumnsort = this.defaultcolumn;
+                this.currentorder = this.defaultorder;
             }
         }
     },
