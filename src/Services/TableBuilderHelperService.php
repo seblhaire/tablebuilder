@@ -5,6 +5,7 @@ namespace Seblhaire\TableBuilder\Services;
 use Seblhaire\TableBuilder\Contracts\TableBuilderHelperServiceContract;
 use Seblhaire\TableBuilder\Classes\TableDefinition;
 use Seblhaire\TableBuilder\Classes\TableDataBuilder;
+use Seblhaire\TableBuilder\Enums\ColumnType;
 
 use Illuminate\Http\Request;
 
@@ -28,7 +29,7 @@ class TableBuilderHelperService implements TableBuilderHelperServiceContract {
     /**
      * inits a new column
      *
-     * @param string $type
+     * @param ColumnType $type
      *            column type: 'action', 'checkbox', 'data', 'date', 'image', 'link', 'mail', 'numeric', 'status'
      * @param string $dataBindTo
      *            field in data that contains column content
@@ -36,20 +37,8 @@ class TableBuilderHelperService implements TableBuilderHelperServiceContract {
      *            options list
      * @return Seblhaire\TableBuilder\AbstractTableColumn a column object to be added to table
      */
-    public function initColumn(string $type, string $dataBindTo, array $options = []) {
-        if (!in_array($type, [
-                    'action',
-                    'checkbox',
-                    'data',
-                    'date',
-                    'image',
-                    'link',
-                    'mail',
-                    'numeric',
-                    'status'
-                ]))
-            throw new \Exception('wrong column type ' . $type);
-        $classname = "\Seblhaire\TableBuilder\Classes\Columns\\" . ucfirst($type) . 'Cell';
+    public function initColumn(ColumnType $type, string $dataBindTo, array $options = []) {
+        $classname = "\Seblhaire\TableBuilder\Classes\Columns\\" . ucfirst($type->value) . 'Cell';
         return new $classname($dataBindTo, $options);
     }
 
