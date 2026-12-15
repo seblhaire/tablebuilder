@@ -4,7 +4,7 @@ namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 
-class StatusCell extends AbstractTableColumn {
+final class StatusCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderStatusCell';
     protected string $type = 'status';

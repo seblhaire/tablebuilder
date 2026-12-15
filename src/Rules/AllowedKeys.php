@@ -3,7 +3,7 @@ namespace Seblhaire\TableBuilder\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
 
-class AllowedKeys implements Rule
+final class AllowedKeys implements Rule
 {
     public function __construct(private array $allowedKeys) {}
 

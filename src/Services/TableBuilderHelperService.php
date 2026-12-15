@@ -9,7 +9,7 @@ use Seblhaire\TableBuilder\Enums\ColumnType;
 
 use Illuminate\Http\Request;
 
-class TableBuilderHelperService implements TableBuilderHelperServiceContract {
+final class TableBuilderHelperService implements TableBuilderHelperServiceContract {
 
     /**
      * inits a table definition

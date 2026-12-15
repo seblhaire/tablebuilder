@@ -4,7 +4,7 @@ namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 
-class DateCell extends AbstractTableColumn {
+final class DateCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderDateCell';
     protected string $type = 'date';

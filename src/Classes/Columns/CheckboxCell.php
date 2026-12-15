@@ -4,7 +4,7 @@ namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 
-class CheckboxCell extends AbstractTableColumn {
+final class CheckboxCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderCheckboxCell';
     protected string $type = 'checkbox';

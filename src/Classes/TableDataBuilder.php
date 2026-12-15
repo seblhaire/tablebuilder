@@ -9,7 +9,7 @@ use Seblhaire\TableBuilder\Enums\TableParams;
 /**
  * Class that analyses parameters sent by Javascript table to the controller, and prepares data that must be returned
  */
-class TableDataBuilder {
+final class TableDataBuilder {
 
     private int $nbLinesPerPage = 0;
     private string $sortBy = '';

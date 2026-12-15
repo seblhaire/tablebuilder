@@ -7,7 +7,7 @@ use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 /**
  * Action cell: buttons that trigger actions
  */
-class ActionCell extends AbstractTableColumn {
+final class ActionCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderActionCell';
     protected string $type = 'action';

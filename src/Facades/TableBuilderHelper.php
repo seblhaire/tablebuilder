@@ -4,7 +4,7 @@ namespace Seblhaire\TableBuilder\Facades;
 
 use Illuminate\Support\Facades\Facade;
 
-class TableBuilderHelper extends Facade {
+final class TableBuilderHelper extends Facade {
 
     /**
      * Builds a facade

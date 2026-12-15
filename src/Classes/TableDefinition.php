@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 /**
  * class that sets table contents and prints Javascript code needed by table object
  */
-class TableDefinition {
+final class TableDefinition {
 
     private ?string $sTableElement = null;
     private ?string $url = null;

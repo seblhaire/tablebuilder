@@ -4,7 +4,7 @@ namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 
-class NumericCell extends AbstractTableColumn {
+final class NumericCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderNumericCell';
     protected string $type = 'numeric';

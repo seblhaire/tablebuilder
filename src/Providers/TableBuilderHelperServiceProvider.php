@@ -7,7 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Seblhaire\TableBuilder\Services\TableBuilderHelperService;
 use Seblhaire\TableBuilder\Contracts\TableBuilderHelperServiceContract;
 
-class TableBuilderHelperServiceProvider extends ServiceProvider {
+final class TableBuilderHelperServiceProvider extends ServiceProvider {
 
     protected $defer = true;
 

@@ -4,7 +4,7 @@ namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 
-class ImageCell extends AbstractTableColumn {
+final class ImageCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderImageCell';
     protected string $type = 'image';

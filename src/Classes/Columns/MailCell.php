@@ -4,7 +4,7 @@ namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 
-class MailCell extends AbstractTableColumn {
+final class MailCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderMailCell';
     protected string $type = 'mail';

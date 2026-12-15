@@ -4,7 +4,7 @@ namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 
-class LinkCell extends AbstractTableColumn {
+final class LinkCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderLinkCell';
     protected string $type = 'link';
