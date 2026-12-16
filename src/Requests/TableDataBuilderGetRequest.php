@@ -10,20 +10,40 @@ use Illuminate\Validation\ValidationException;
 use Seblhaire\TableBuilder\Enums\TableParams;
 use Seblhaire\TableBuilder\Rules\AllowedKeys;
 
+/**
+ * validates a get parameter like tables={
+    "tabtest": {
+        "p" : {
+            "itemsperpage": 5,
+            "sortBy": "lastname:desc;firstname:desc",
+            "start": 0,
+            "searchTerm": ""
+        },
+        "m": "table"
+    }
+    p = parameters
+    m = table mode (card or table)
+ */
 class TableDataBuilderGetRequest extends FormRequest {
 	
 	protected $mandatoryParams =  [
 	    TableParams::Itemsperpage->value => 'numeric',
 	    TableParams::Sortby->value => 'string|nullable',
 	    TableParams::Start->value => 'numeric',
-	    TableParams::Searchterm->value => 'string|nullable',
-        'mode' => 'string|in:card,table',
+	    TableParams::Searchterm->value => 'string|nullable', 
     ];
+
+    protected $modes =  'string|in:card,table';
 
     public $tableNames = [];
 
     public $additionalParams = [];
 
+    /* transforms json into flat array
+    tables.tabtest.p.itemsperpage = 5
+    ....
+    tables.tabtest.m = table
+    */
     protected function prepareForValidation(): void
     {
         if ($this->filled(config('tablebuilder.table.getattribute'))) {
@@ -32,7 +52,13 @@ class TableDataBuilderGetRequest extends FormRequest {
                 $merge = [];
                 foreach ($data as $table => $params){
                     foreach ($params as $key => $value){
-                        $merge[config('tablebuilder.table.getattribute'). ".{$table}.{$key}"] = $value;
+                        if (is_array($value)){
+                            foreach($value as $k => $v){
+                                $merge[config('tablebuilder.table.getattribute'). ".{$table}.{$key}.{$k}"] = $v;
+                            }
+                        } else {
+                            $merge[config('tablebuilder.table.getattribute'). ".{$table}.{$key}"] = $value;
+                        }
                     }
                 }
             }
@@ -42,8 +68,9 @@ class TableDataBuilderGetRequest extends FormRequest {
 
     public function rules() : array{
     	$rules = [];
+        // check if tables.* contains valid table id(s) 
     	$rules[config('tablebuilder.table.getattribute')] = ['sometimes', 'array', new AllowedKeys($this->tableNames)];
-    	$subfield = config('tablebuilder.table.getattribute') . '.*';
+    	$subfield = config('tablebuilder.table.getattribute') . '.*.p';
     	foreach ($this->mandatoryParams as $key => $values){
     		$rules[$subfield . '.' . $key] = $values;
     	}
@@ -52,6 +79,7 @@ class TableDataBuilderGetRequest extends FormRequest {
                 $rules[$subfield . '.' . $key] = $values;
     		}
     	}
+        $rules[config('tablebuilder.table.getattribute') .'.*.m'] = $this->modes;
     	return $rules;
     }
 

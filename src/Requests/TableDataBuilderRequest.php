@@ -7,7 +7,7 @@ use Seblhaire\TableBuilder\Enums\TableParams;
 
 class TableDataBuilderRequest extends FormRequest {
 	/**
-     * Get the validation rules that apply to the request.
+     * Get the validation rules that apply to the request. for POST request
      *
      * @return array
      */

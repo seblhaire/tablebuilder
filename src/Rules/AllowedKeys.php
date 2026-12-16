@@ -3,6 +3,10 @@ namespace Seblhaire\TableBuilder\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
 
+
+/**
+ * Rule that checks if a key in parameter belongs to allowed keys
+ */
 final class AllowedKeys implements Rule
 {
     public function __construct(private array $allowedKeys) {}

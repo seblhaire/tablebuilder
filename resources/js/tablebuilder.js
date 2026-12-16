@@ -642,7 +642,7 @@ const TableBuilder = {
         this.display();
     },
     setInitTables: function(params){
-        if (params.itemsperpage == undefined){
+        if (params.p.itemsperpage == undefined){
             this.tableParams = {
                 itemsperpage : this.options.itemsperpage, 
                 start:0,
@@ -657,8 +657,8 @@ const TableBuilder = {
                 this.modecard = this.options.modecard;
             }
         } else {
-            this.tableParams = params;
-            this.modecard = (params.mode == 'card');
+            this.tableParams = params.p;
+            this.modecard = (params.m == 'card');
             if (this.showcardmode && this.options.automode){
                 $( window ).on('resize', {self : this}, this.resize);
             }
@@ -707,8 +707,8 @@ const TableBuilder = {
         } else{
             var jObj = {};
         }
-        jObj[this.divid] = this.buildParams();
-        jObj[this.divid]['mode'] = (this.modecard == true ? 'card' : 'table');
+        jObj[this.divid]['p'] = this.buildParams();
+        jObj[this.divid]['m'] = (this.modecard == true ? 'card' : 'table');
         params.set(this.options.getattribute, JSON.stringify(jObj));
         window.location.href = url + params.toString();
     }, 
