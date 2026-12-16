@@ -76,7 +76,7 @@ final class TableDefinition {
      * @return string js instruction
      */
     public function outputReload(): string {
-        return "$('#" . $this->sTableElement . "').data('tablebuilder').reload();";
+        return "$('#" . $this->sTableElement . "').data('tablebuilder').display();";
     }
 
     public function buildAction(string $action): string {
