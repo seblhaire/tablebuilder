@@ -707,6 +707,9 @@ const TableBuilder = {
         } else{
             var jObj = {};
         }
+        if (jObj[this.divid] == undefined){
+            jObj[this.divid] = {};
+        }
         jObj[this.divid]['p'] = this.buildParams();
         jObj[this.divid]['m'] = (this.modecard == true ? 'card' : 'table');
         params.set(this.options.getattribute, JSON.stringify(jObj));
