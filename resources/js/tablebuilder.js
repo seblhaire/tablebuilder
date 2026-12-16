@@ -642,7 +642,7 @@ const TableBuilder = {
         this.display();
     },
     setInitTables: function(params){
-        if (params.p.itemsperpage == undefined){
+        if (params.p == undefined){
             this.tableParams = {
                 itemsperpage : this.options.itemsperpage, 
                 start:0,
