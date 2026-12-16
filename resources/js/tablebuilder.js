@@ -647,8 +647,7 @@ const TableBuilder = {
                 itemsperpage : this.options.itemsperpage, 
                 start:0,
                 searchTerm:"", 
-                sortBy:"",
-                mode: this.options.modecard == true ? "card" : "table"
+                sortBy:""
             }
             if (this.showcardmode && this.options.automode){
                 $( window ).on('resize', {self : this}, this.resize)

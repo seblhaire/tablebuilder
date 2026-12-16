@@ -104,12 +104,12 @@ final class TableDefinition {
 
     private function printInitValues(): string {
         if (count($this->initValues) > 0) {
-            return "{" . 
-                TableParams::Itemsperpage->value . ': ' . ($this->initValues[TableParams::Itemsperpage->value] ?? $this->aOptions['itemsperpage']) . ',' . 
-                TableParams::Start->value . ': ' . ($this->initValues[TableParams::Start->value] ??  0) . ',' .
-                TableParams::Sortby->value . ': "' . ($this->initValues[TableParams::Sortby->value] ?? ''). '",' . 
-                TableParams::Searchterm->value . ': "' . ($this->initValues[TableParams::Searchterm->value] ?? ''). '",mode:"' . 
-                ($this->initValues['mode'] ?? ($this->aOptions['modecard'] == true ? 'card' : 'table')) . '"}';         
+            return "{p:{" . 
+                TableParams::Itemsperpage->value . ': ' . ($this->initValues['p'][TableParams::Itemsperpage->value] ?? $this->aOptions['itemsperpage']) . ',' . 
+                TableParams::Start->value . ': ' . ($this->initValues['p'][TableParams::Start->value] ??  0) . ',' .
+                TableParams::Sortby->value . ': "' . ($this->initValues['p'][TableParams::Sortby->value] ?? ''). '",' . 
+                TableParams::Searchterm->value . ': "' . ($this->initValues['p'][TableParams::Searchterm->value] ?? ''). '"},m:"' . 
+                ($this->initValues['m'] ?? ($this->aOptions['modecard'] == true ? 'card' : 'table')) . '"}';         
         } else{
             return "{}";
         }
