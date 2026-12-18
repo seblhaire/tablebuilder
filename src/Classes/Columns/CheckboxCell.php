@@ -26,7 +26,7 @@ final class CheckboxCell extends AbstractTableColumn {
      *
      * @return string
      */
-    public function printOptions() {
+    public function printOptions(): string {
         $sStr = $this->_options();
         if (isset($this->aOptions['action'])) {
             if (strlen($sStr) > 0)

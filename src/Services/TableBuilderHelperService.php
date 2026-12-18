@@ -5,6 +5,7 @@ namespace Seblhaire\TableBuilder\Services;
 use Seblhaire\TableBuilder\Contracts\TableBuilderHelperServiceContract;
 use Seblhaire\TableBuilder\Classes\TableDefinition;
 use Seblhaire\TableBuilder\Classes\TableDataBuilder;
+use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 use Seblhaire\TableBuilder\Enums\ColumnType;
 
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ final class TableBuilderHelperService implements TableBuilderHelperServiceContra
      *            table options
      * @return Seblhaire\TableBuilder\TableDefinition definition object
      */
-    public function initTable(string $element, string $url, array $options = [], ?Request $request = null) {
+    public function initTable(string $element, string $url, array $options = [], ?Request $request = null): TableDefinition {
         return new TableDefinition($element, $url, $options, $request);
     }
 
@@ -37,7 +38,7 @@ final class TableBuilderHelperService implements TableBuilderHelperServiceContra
      *            options list
      * @return Seblhaire\TableBuilder\AbstractTableColumn a column object to be added to table
      */
-    public function initColumn(ColumnType $type, string $dataBindTo, array $options = []) {
+    public function initColumn(ColumnType $type, string $dataBindTo, array $options = []): AbstractTableColumn {
         $classname = "\Seblhaire\TableBuilder\Classes\Columns\\" . ucfirst($type->value) . 'Cell';
         return new $classname($dataBindTo, $options);
     }
@@ -51,7 +52,7 @@ final class TableBuilderHelperService implements TableBuilderHelperServiceContra
      *            validation rules for additional custom parameters sent by table
      * @return Seblhaire\TableBuilder\TableDataBuilder object that buidds data
      */
-    public function initDataBuilder(Request $request, array $othervalidationrules = []) {
+    public function initDataBuilder(Request $request, array $othervalidationrules = []): TableDataBuilder {
         return new TableDataBuilder($request, $othervalidationrules);
     }
 }

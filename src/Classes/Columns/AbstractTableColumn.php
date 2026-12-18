@@ -20,7 +20,7 @@ abstract class AbstractTableColumn {
      *
      * @return string
      */
-    public function name() {
+    public function name(): string {
         return $this->name;
     }
 
@@ -29,7 +29,7 @@ abstract class AbstractTableColumn {
      *
      * @return string
      */
-    public function type() {
+    public function type(): string {
         return $this->type;
     }
 
@@ -38,7 +38,7 @@ abstract class AbstractTableColumn {
      *
      * @return string
      */
-    public function dataBindTo() {
+    public function dataBindTo(): string {
         if (is_null($this->dataBindTo)) {
             return 'null';
         } else {
@@ -51,7 +51,7 @@ abstract class AbstractTableColumn {
      *
      * @return string
      */
-    protected function _options() {
+    protected function _options(): string {
         $sStr = "";
         if (isset($this->aOptions['title'])) {
             $sStr .= "title : '" . $this->aOptions['title'] . "'";
@@ -104,7 +104,7 @@ abstract class AbstractTableColumn {
      *
      * @return string
      */
-    abstract public function printOptions();
+    abstract public function printOptions(): string;
 
     /**
      * either gets translation if appropriate translation key surronded by # sign or simply returns string
@@ -113,8 +113,8 @@ abstract class AbstractTableColumn {
      *            translation key surronded by # sign or simple string
      * @return string translated text or simple string
      */
-    protected function translateOrPrint($key) {
-        if (preg_match('/^\#(.+)\#$/', $key, $matches)) {
+    protected function translateOrPrint(string $key): string  {
+        if (preg_match('/^\#(.+)\#$/', $key, $matches)){
             return addslashes(__($matches[1]));
         }
         return $key;

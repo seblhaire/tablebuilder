@@ -29,7 +29,7 @@ final class ActionCell extends AbstractTableColumn {
      *
      * @return string
      */
-    public function printOptions() {
+    public function printOptions(): string {
         $sStr = $this->_options() . ',icoclass :"' . $this->aOptions['icoclass'] . '"';
         if (isset($this->aOptions['actiontext'])) {
             $sStr .= ", actiontext : '" . $this->translateOrPrint($this->aOptions['actiontext']) . "'";

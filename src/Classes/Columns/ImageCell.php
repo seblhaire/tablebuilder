@@ -26,7 +26,7 @@ final class ImageCell extends AbstractTableColumn {
      *
      * @return string
      */
-    public function printOptions() {
+    public function printOptions(): string {
         $sStr = $this->_options();
         if (isset($this->aOptions['tag'])) {
             if (strlen($sStr) > 0)

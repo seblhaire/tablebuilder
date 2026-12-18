@@ -26,7 +26,7 @@ final class StatusCell extends AbstractTableColumn {
      *
      * @return string
      */
-    public function printOptions() {
+    public function printOptions(): string {
         $sStr = $this->_options();
         if (isset($this->aOptions['aIcons']) && count($this->aOptions['aIcons']) > 0) {
             $sStr .= ',aIcons : {';

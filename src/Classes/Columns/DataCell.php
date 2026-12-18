@@ -26,7 +26,7 @@ final class DataCell extends AbstractTableColumn {
      *
      * @return string
      */
-    public function printOptions() {
+    public function printOptions(): string {
         return "{" . $this->_options() . "}";
     }
 }

@@ -52,7 +52,7 @@ final class TableDefinition {
      *
      * @return string vaiiable name
      */
-    public function tablevar() {
+    public function tablevar(): string {
         return $this->sTableElement . "_table";
     }
 
@@ -62,7 +62,7 @@ final class TableDefinition {
      * @param AbstractTableColumn $obj
      *            table column
      */
-    public function addColumn($obj) {
+    public function addColumn($obj): void {
         if (is_a($obj, AbstractTableColumn::class)) {
             $this->aColumns[] = $obj;
         } else {
@@ -88,7 +88,7 @@ final class TableDefinition {
      *
      * @return string html + js code
      */
-    public function printDiv():string {
+    public function printDiv(): string {
         if (count($this->aColumns) == 0) {
             throw new \Exception('empty cols');
         }
@@ -218,7 +218,7 @@ final class TableDefinition {
      *            normal string or translation key surrounded by #
      * @return string text to display
      */
-    private function translateOrPrint($key) {
+    private function translateOrPrint($key): string {
         if (preg_match('/^\#(.+)\#$/', $key, $matches)) {
             return addslashes(__($matches[1]));
         }

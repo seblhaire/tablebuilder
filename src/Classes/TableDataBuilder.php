@@ -33,7 +33,7 @@ final class TableDataBuilder {
      * @param array $othervalidationrules
      *            validation rules for additional custom parameters sent by table
      */
-    public function __construct(TableDataBuilderRequest $request) {
+    public function __construct(TableDataBuilderRequest $request){
         $validated = $request->validated();
         $this->nbLinesPerPage = (int)$validated[TableParams::Itemsperpage->value];
         $this->sortBy = (string)$validated[TableParams::Sortby->value];
@@ -54,7 +54,7 @@ final class TableDataBuilder {
      * @param boolean $bval
      *            on/office
      */
-    public function setWithTrashed($bval = true) {
+    public function setWithTrashed($bval = true): void {
         $this->withtrashed = $bval;
     }
 
@@ -63,7 +63,7 @@ final class TableDataBuilder {
      *
      * @return int nb per page
      */
-    public function nblines() {
+    public function nblines() : int {
         return (int) $this->nbLinesPerPage;
     }
 
@@ -72,7 +72,7 @@ final class TableDataBuilder {
      *
      * @return int
      */
-    public function start() {
+    public function start(): int {
         return (int) $this->start;
     }
 
@@ -81,7 +81,7 @@ final class TableDataBuilder {
      *
      * @return boolean
      */
-    public function reverseOrder() {
+    public function reverseOrder(): boolean {
         return $this->reverseOrder == 'true';
     }
 
@@ -90,7 +90,7 @@ final class TableDataBuilder {
      *
      * @return string
      */
-    public function sortBy() {
+    public function sortBy(): string {
         return $this->sortBy;
     }
 
@@ -99,7 +99,7 @@ final class TableDataBuilder {
      *
      * @return string
      */
-    public function searchTerm() {
+    public function searchTerm(): string {
         return $this->searchTerm;
     }
 
@@ -108,7 +108,7 @@ final class TableDataBuilder {
      *
      * @return integer
      */
-    public function total() {
+    public function total(): int  {
         return $this->iTotal;
     }
 
@@ -117,7 +117,7 @@ final class TableDataBuilder {
      *
      * @return string
      */
-    public function footer() {
+    public function footer(): string {
         return $this->sFooter;
     }
 
@@ -126,7 +126,7 @@ final class TableDataBuilder {
      *
      * @return boolean
      */
-    public function hasFooter() {
+    public function hasFooter(): bool {
         return strlen($this->sFooter) > 0;
     }
 
@@ -164,7 +164,7 @@ final class TableDataBuilder {
      * @param array $aLine
      *            table data
      */
-    public function addLine($aLine) {
+    public function addLine(array $aLine) : void{
         if (is_array($aLine)) {
             $this->aLines[] = $aLine;
         } else {
@@ -177,7 +177,7 @@ final class TableDataBuilder {
      *
      * @param integer $iTotal
      */
-    public function setTotal($iTotal) {
+    public function setTotal(int $iTotal): void {
         $this->iTotal = (int) $iTotal;
     }
 
@@ -186,7 +186,7 @@ final class TableDataBuilder {
      *
      * @param string $sFooter
      */
-    public function setFooter($sFooter) {
+    public function setFooter(string $sFooter): void {
         if (is_string($sFooter)) {
             $this->sFooter = $sFooter;
         } else {
@@ -200,7 +200,7 @@ final class TableDataBuilder {
      * @param string $sFieldLists
      *            comma separated list of fields
      */
-    public function setFields($sFieldLists) {
+    public function setFields(string $sFieldLists): void {
         $this->fieldsList = $sFieldLists;
     }
 
@@ -212,7 +212,7 @@ final class TableDataBuilder {
      * @param function $func
      *            function to build line. function($line) where line is database row object
      */
-    public function addMethodToDisplay($fieldname, $func) {
+    public function addMethodToDisplay(string $fieldname, $func): void {
         $this->methodsToDisplay[$fieldname] = $func;
     }
 
@@ -277,7 +277,7 @@ final class TableDataBuilder {
      *
      * @return [type] [description]
      */
-    private function buildStaticData() {
+    private function buildStaticData(): void {
         $data = collect($this->aLines);
         if (!is_null($this->searchfunction) && !is_null($this->searchTerm) && strlen($this->searchTerm) > 0) {
             $data = $data->filter($this->searchfunction);
@@ -305,7 +305,7 @@ final class TableDataBuilder {
      *
      * @return json data
      */
-    public function output() {
+    public function output(): string {
         if (count($this->aLines) == 0) {
             $this->buildData();
         } else {

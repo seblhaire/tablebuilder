@@ -26,18 +26,18 @@ use Seblhaire\TableBuilder\Rules\AllowedKeys;
  */
 class TableDataBuilderGetRequest extends FormRequest {
 	
-	protected $mandatoryParams =  [
+	protected array $mandatoryParams =  [
 	    TableParams::Itemsperpage->value => 'numeric',
 	    TableParams::Sortby->value => 'string|nullable',
 	    TableParams::Start->value => 'numeric',
 	    TableParams::Searchterm->value => 'string|nullable', 
     ];
 
-    protected $modes =  'string|in:card,table';
+    protected string $modes =  'string|in:card,table';
 
-    public $tableNames = [];
+    public array $tableNames = [];
 
-    public $additionalParams = [];
+    public array $additionalParams = [];
 
     /* transforms json into flat array
     tables.tabtest.p.itemsperpage = 5
