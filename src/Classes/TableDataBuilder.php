@@ -303,9 +303,9 @@ final class TableDataBuilder {
     /**
      * Outputs json data to be returned by controller method
      *
-     * @return json data
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function output(): string {
+    public function output(): \Illuminate\Http\JsonResponse {
         if (count($this->aLines) == 0) {
             $this->buildData();
         } else {
