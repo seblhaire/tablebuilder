@@ -366,12 +366,9 @@ const TableBuilderDateCell = {
         if (content[this.mapToData] != undefined) {
             let date = content[this.mapToData];
             if (!isNaN(parseFloat(date)) && isFinite(date)){
-                datestr = DateTime.fromSeconds(date).toFormat(this.options.format).setLocale(this.options.locale);
+                datestr = DateTime.fromSeconds(date).setLocale(this.options.locale).toFormat(this.options.format);
             } else{
-                if (date.length == 10) {
-                    date += ' 00:00:00';
-                }
-                datestr = DateTime.fromSQL(date).toFormat(this.options.format).setLocale(this.options.locale);
+                datestr = DateTime.fromSQL(date).setLocale(this.options.locale).toFormat(this.options.format);
             } 
         }
         return datestr;
