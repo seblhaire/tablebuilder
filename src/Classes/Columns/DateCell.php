@@ -33,6 +33,11 @@ final class DateCell extends AbstractTableColumn {
                 $sStr .= ',';
             $sStr .= "format : '" . $this->aOptions['format'] . "'";
         }
+        if (isset($this->aOptions['locale'])) {
+            if (strlen($sStr) > 0)
+                $sStr .= ',';
+            $sStr .= "locale : '" . $this->aOptions['locale'] . "'";
+        }
         return '{' . $sStr . '}';
     }
 }

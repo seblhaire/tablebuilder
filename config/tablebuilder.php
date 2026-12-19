@@ -44,7 +44,8 @@ return [
         'defaultOrder' => null,
         'customAsc' => null,
         'customDesc' => null,
-        'format' => 'dd/MM/yyyy HH:mm:ss',
+        'format' => 'FF',
+        'locale' => 'fr',
         'cardcontentclass' => null,
     ],
     'image' => [
