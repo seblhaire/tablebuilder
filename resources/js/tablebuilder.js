@@ -371,7 +371,7 @@ const TableBuilderDateCell = {
                 if (date.length == 10) {
                     date += ' 00:00:00';
                 }
-                datestr = DateTime.fromSQL(date).setLocale(this.options.locale).toFormat(this.options.format);
+                datestr = DateTime.fromSQL(date).toFormat(this.options.format).setLocale(this.options.locale);
             } 
         }
         return datestr;
