@@ -755,7 +755,7 @@ const TableBuilder = {
             self.modeCardBtn.show();
         }
         if (!self.options.updateurl) {
-            self.reload();
+            self.display();
         }else{
             self.callUrl();
         }
