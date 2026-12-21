@@ -3,11 +3,12 @@
 namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
+use Seblhaire\TableBuilder\Enums\ColumnType;
 
 final class CheckboxCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderCheckboxCell';
-    protected string $type = 'checkbox';
+    protected string $type = ColumnType::Checkbox->value;
 
     /**
      * constructor

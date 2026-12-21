@@ -3,6 +3,7 @@
 namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
+use Seblhaire\TableBuilder\Enums\ColumnType;
 
 /**
  * Action cell: buttons that trigger actions
@@ -10,7 +11,7 @@ use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 final class ActionCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderActionCell';
-    protected string $type = 'action';
+    protected string $type = ColumnType::Action->value;
 
     /**
      * constructor

@@ -3,11 +3,12 @@
 namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
+use Seblhaire\TableBuilder\Enums\ColumnType;
 
 final class MailCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderMailCell';
-    protected string $type = 'mail';
+    protected string $type = ColumnType::Mail->value;
 
     /**
      * constructor

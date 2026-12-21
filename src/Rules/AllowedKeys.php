@@ -11,7 +11,7 @@ final class AllowedKeys implements Rule
 {
     public function __construct(private array $allowedKeys) {}
 
-    public function passes($attribute, $value): bool
+    public function passes(string $attribute, mixed $value): bool
     {
         if (!is_array($value)) {
             return false;

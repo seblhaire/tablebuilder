@@ -3,11 +3,12 @@
 namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
+use Seblhaire\TableBuilder\Enums\ColumnType;
 
 final class StatusCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderStatusCell';
-    protected string $type = 'status';
+    protected string $type = ColumnType::Status->value;
 
     /**
      * constructor

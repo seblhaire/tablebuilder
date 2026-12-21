@@ -3,11 +3,12 @@
 namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
+use Seblhaire\TableBuilder\Enums\ColumnType;
 
 final class LinkCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderLinkCell';
-    protected string $type = 'link';
+    protected string $type = ColumnType::Link->value;
 
     /**
      * constructor

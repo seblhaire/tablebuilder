@@ -3,11 +3,12 @@
 namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
+use Seblhaire\TableBuilder\Enums\ColumnType;
 
 final class ImageCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderImageCell';
-    protected string $type = 'image';
+    protected string $type = ColumnType::Image->value;
 
     /**
      * constructor

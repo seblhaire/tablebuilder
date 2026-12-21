@@ -5,6 +5,8 @@ namespace Seblhaire\TableBuilder\Classes;
 use Seblhaire\TableBuilder\Requests\TableDataBuilderRequest;
 use Illuminate\Support\Facades\DB;
 use Seblhaire\TableBuilder\Enums\TableParams;
+use Closure;
+use Illuminate\Http\JsonResponse;
 
 /**
  * Class that analyses parameters sent by Javascript table to the controller, and prepares data that must be returned
@@ -18,11 +20,11 @@ final class TableDataBuilder {
     private array $aLines = [];
     private int $iTotal = 0;
     private ?string $sFooter = null;
-    private $query = null;
+    private mixed $query = null;
     private bool $withtrashed = false;
-    private $searchfunction = null;
+    private ?Closure$searchfunction = null;
     private array $methodsToDisplay = array();
-    private $fieldsList = null;
+    private ?string $fieldsList = null;
     private array $additionalParameters = [];
 
     /**
@@ -54,7 +56,7 @@ final class TableDataBuilder {
      * @param boolean $bval
      *            on/office
      */
-    public function setWithTrashed($bval = true): void {
+    public function setWithTrashed(bool $bval = true): void {
         $this->withtrashed = $bval;
     }
 
@@ -137,7 +139,7 @@ final class TableDataBuilder {
      *            \Illuminate\Database\Eloquent\Model| or \Illuminate\Database\Eloquent\Builder $obj
      * @throws \Exception
      */
-    public function setQuery($obj) {
+    public function setQuery(mixed $obj) {
         if ($obj instanceof \Illuminate\Database\Eloquent\Model) {
             $query = $obj->whereRaw('1');
         } elseif ($obj instanceof \Illuminate\Database\Eloquent\Builder) {
@@ -154,8 +156,8 @@ final class TableDataBuilder {
      * @param function $fn
      *            search function
      */
-    public function setSearchFunction($fn) {
-        $this->searchfunction = \Closure::bind($fn, $this, get_class($this));
+    public function setSearchFunction(Closure $fn) {
+        $this->searchfunction = Closure::bind($fn, $this, get_class($this));
     }
 
     /**
@@ -212,7 +214,7 @@ final class TableDataBuilder {
      * @param function $func
      *            function to build line. function($line) where line is database row object
      */
-    public function addMethodToDisplay(string $fieldname, $func): void {
+    public function addMethodToDisplay(string $fieldname, callable $func): void {
         $this->methodsToDisplay[$fieldname] = $func;
     }
 
@@ -305,7 +307,7 @@ final class TableDataBuilder {
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function output(): \Illuminate\Http\JsonResponse {
+    public function output(): JsonResponse {
         if (count($this->aLines) == 0) {
             $this->buildData();
         } else {

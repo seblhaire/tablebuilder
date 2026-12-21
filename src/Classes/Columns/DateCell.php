@@ -3,11 +3,12 @@
 namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
+use Seblhaire\TableBuilder\Enums\ColumnType;
 
 final class DateCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderDateCell';
-    protected string $type = 'date';
+    protected string $type = ColumnType::Date->value;
 
     /**
      * constructor

@@ -3,11 +3,12 @@
 namespace Seblhaire\TableBuilder\Classes\Columns;
 
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
+use Seblhaire\TableBuilder\Enums\ColumnType;
 
 final class DataCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderDataCell';
-    protected string $type = 'data';
+    protected string $type = ColumnType::Data->value;
 
     /**
      * constructor
