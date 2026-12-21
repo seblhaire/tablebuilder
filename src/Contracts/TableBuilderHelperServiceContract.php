@@ -7,13 +7,14 @@ use Seblhaire\TableBuilder\Classes\TableDefinition;
 use Seblhaire\TableBuilder\Classes\TableDataBuilder;
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 
-use Illuminate\Http\Request;
+use Seblhaire\TableBuilder\Requests\TableDataBuilderGetRequest;
+use Seblhaire\TableBuilder\Requests\TableDataBuilderRequest;
 
 interface TableBuilderHelperServiceContract {
 
-    public function initTable(string $element, string $url, array $options = [], ?Request $request = null): TableDefinition;
+    public function initTable(string $element, string $url, array $options = [], ?TableDataBuilderGetRequest $request = null): TableDefinition;
 
     public function initColumn(ColumnType $type, string $dataBindTo, array $options = []): AbstractTableColumn;
 
-    public function initDataBuilder(Request $request, array $othervalidationrules = []): TableDataBuilder;
+    public function initDataBuilder(TableDataBuilderRequest $request, array $othervalidationrules = []): TableDataBuilder;
 }

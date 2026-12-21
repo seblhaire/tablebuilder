@@ -5,7 +5,7 @@ namespace Seblhaire\TableBuilder\Classes;
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 use Seblhaire\TableBuilder\Enums\TableParams;
 
-use Illuminate\Http\Request;
+use Seblhaire\TableBuilder\Requests\TableDataBuilderGetRequest;
 /**
  * class that sets table contents and prints Javascript code needed by table object
  */
@@ -27,7 +27,7 @@ final class TableDefinition {
      * @param array $options
      *            table options
      */
-    public function __construct(string $tableElement, string $url, array $options = [], ?Request $request = null) {
+    public function __construct(string $tableElement, string $url, array $options = [], ?TableDataBuilderGetRequest $request = null) {
         $this->sTableElement = $tableElement;
         $this->url = $url;
         $this->aOptions = array_merge(array_replace(config('tablebuilder.table'), $options), [
@@ -62,7 +62,7 @@ final class TableDefinition {
      * @param AbstractTableColumn $obj
      *            table column
      */
-    public function addColumn($obj): void {
+    public function addColumn(mixed $obj): void {
         if (is_a($obj, AbstractTableColumn::class)) {
             $this->aColumns[] = $obj;
         } else {
