@@ -10,8 +10,13 @@ use Illuminate\Contracts\Validation\Rule;
 final class AllowedKeys implements Rule
 {
     public function __construct(private array $allowedKeys) {}
-
-    public function passes(string $attribute, mixed $value): bool
+    
+    /**
+     * @param  string  $attribute
+     * @param  mixed  $value
+     * @return bool
+     */
+    public function passes($attribute, $value): bool
     {
         if (!is_array($value)) {
             return false;
