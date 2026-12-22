@@ -8,17 +8,25 @@ enum TableParams: string {
     case Start = 'start';
     case Searchterm = 'searchTerm';
 
+    /**
+     * @return array of names
+     */
     public static function names(): array
     {
         return array_column(self::cases(), 'name');
         
     }
-
+    /**
+     * @return array of values
+     */
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
     }
 
+    /**
+     * @return array of key - values
+     */
     public static function asArray(): array
     {
         if (empty(self::values())) {

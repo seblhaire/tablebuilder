@@ -8,6 +8,11 @@ use Seblhaire\TableBuilder\Enums\TableParams;
 use Seblhaire\TableBuilder\Requests\TableDataBuilderGetRequest;
 /**
  * class that sets table contents and prints Javascript code needed by table object
+ * @property string $sTableElement id of table
+ * @property string $url url to load
+ * @property array $aOptions table options
+ * @property array $aColumns column array object
+ * @property array $initValues initial values
  */
 final class TableDefinition {
 
@@ -50,7 +55,7 @@ final class TableDefinition {
     /**
      * outputs table variable name
      *
-     * @return string vaiiable name
+     * @return string variable name
      */
     public function tablevar(): string {
         return $this->sTableElement . "_table";
@@ -79,6 +84,11 @@ final class TableDefinition {
         return "$('#" . $this->sTableElement . "').data('tablebuilder').display();";
     }
 
+    /**
+     * prints call to action to apply to selected lines
+     * @param string $action name of function to apply
+     * @return string js call for action
+     */
     public function buildAction(string $action): string {
         return "$('#" . $this->sTableElement . "').data('tablebuilder').applyaction(" . $action . ");";
     }
@@ -86,7 +96,7 @@ final class TableDefinition {
     /**
      * Outputs table definition
      *
-     * @return string html + js code
+     * @return string div code
      */
     public function printDiv(): string {
         if (count($this->aColumns) == 0) {
@@ -94,14 +104,21 @@ final class TableDefinition {
         }
         return "<div id=\"" . $this->sTableElement . "\"></div>\n";
     }
-
+    /**
+     * prints js code to init table
+     * @return string js code to init 
+     */
     public function printJsInit(): string {
         
         $sStr = "$('#" . $this->sTableElement . "').tablebuilder('" . $this->url . "', " . $this->printColumns() . ",\n";
         $sStr .= $this->printOptions() . ",\n" .  $this->printInitValues().");";
         return $sStr;
     }
-
+    
+    /**
+     * prints table init values
+     * @return string params
+     */
     private function printInitValues(): string {
         if (count($this->initValues) > 0) {
             return "{p:{" . 
@@ -115,6 +132,9 @@ final class TableDefinition {
         }
     }
 
+    /**
+     * @return string columns init
+     */
     private function printColumns(): string {
         $cols = '';
         foreach ($this->aColumns as $oColumn) {
@@ -125,6 +145,9 @@ final class TableDefinition {
         return "[" . $cols . "]";
     }
 
+    /**
+     * @return string options
+     */
     private function printOptions(): string {
         $sStr = "{searchable : " . ($this->aOptions['searchable'] == true ? 'true' : 'false');
         $sStr .= ', getattribute: "' . $this->aOptions['getattribute'];

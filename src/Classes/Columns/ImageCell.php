@@ -5,6 +5,12 @@ namespace Seblhaire\TableBuilder\Classes\Columns;
 use Seblhaire\TableBuilder\Classes\Columns\AbstractTableColumn;
 use Seblhaire\TableBuilder\Enums\ColumnType;
 
+/*
+ * @property string $name object name in JS
+ * @property string $type column type
+ * @property string $dataBindTo  column name
+ * @property array $aOptions options array
+ */
 final class ImageCell extends AbstractTableColumn {
 
     protected string $name = 'TableBuilderImageCell';

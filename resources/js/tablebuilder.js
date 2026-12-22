@@ -102,6 +102,7 @@ const TableBuilderBaseCell = {
             }
         }
     },
+    // hide arrows
     hidearrows: function () {
         if (!this.table.modecard && this.arrowspan != null){
             this.arrowspan.hide();
@@ -162,6 +163,7 @@ const TableBuilderBaseCell = {
             self.table.callUrl();
         }
     },
+    // build cell or card
     buildContainer: function(lineIndex) {
         if (this.table.modecard){
             this._buildCardContent(lineIndex);
@@ -177,6 +179,7 @@ const TableBuilderBaseCell = {
             this.cell.addClass(this.options.classes);
         }
     },
+    // build card
     _buildCardContent: function (lineIndex) {
         this.cell = $('<div></div>');
         this.cell.attr('id', this.table.tableid + '_dataline_' + lineIndex + '_' + this.cellIndex);
@@ -193,6 +196,7 @@ const TableBuilderBaseCell = {
         }
         this.cell.append(title);
     },
+    // build cell with content
     builddata: function (lineobj, lineIndex, content) {
         this.line = lineobj;
         this.buildContainer(lineIndex);
@@ -319,6 +323,7 @@ const TableBuilderCheckboxCell = {
         this.type = 'CheckboxCell';
         this._init(table, mapToData, options);
     },
+    //print data according to type
     printData: function(content, lineIndex){
         let newChk = $('<input/>').attr('id', this.table.tableid + '_chkbox_' + lineIndex + '_' + this.cellIndex);
         newChk.attr('type', 'checkbox');
@@ -361,6 +366,7 @@ const TableBuilderDateCell = {
         this.type = 'DateCell';
         this._init(table, mapToData, options);
     },
+    //print data according to type
     printData: function(content, lineIndex){
         let datestr = '';
         if (content[this.mapToData] != undefined) {
@@ -388,6 +394,7 @@ const TableBuilderImageCell = {
         this.type = 'ImageCell';
         this._init(table, mapToData, options);
     },
+    //print data according to type
     printData : function(content, lineIndex){
         let newImg = '';
         if (content[this.mapToData] != undefined) {
@@ -418,6 +425,7 @@ const TableBuilderLinkCell = {
         this.type = 'LinkCell';
         this._init(table, mapToData, options);
     },
+    //print data according to type
     printData: function(content, lineIndex){
         let newa = null;
         if (content[this.mapToData] != undefined) {
@@ -458,6 +466,7 @@ const TableBuilderMailCell = {
         this.type = 'MailCell';
         this._init(table, mapToData, options);
     },
+    //print data according to type
     printData: function(content, lineIndex){
         let newa = null;
         if (content[this.mapToData] != undefined) {
@@ -515,6 +524,7 @@ const TableBuilderNumericCell = {
             return formatted;
         }
     },
+    //print data according to type
     printData: function(content, lineIndex){
         if (content[this.mapToData] != undefined) {
             let number = this.format(content[this.mapToData]);
@@ -549,6 +559,7 @@ const TableBuilderStatusCell = {
         this.type = 'StatusCell';
         this._init(table, mapToData, options);
     },
+    //print data according to type
     printData: function(content, lineIndex){
         let newImg = null;
         if (content[this.mapToData] != undefined) {
@@ -631,14 +642,130 @@ const TableBuilder = {
         this.lineIndex = -1;
         this.options = options;
         this.showcardmode = this.options.showcardmode;
-        this.setInitTables(params);
+        this._setInitTables(params); // set table parameters, either from table history or with default values
         this.aTabsQueries = new Array();
-        this.setCurrentPage();
-        this.defineColumns();
-        this.setSortColumns();
+        this._setCurrentPage(); // define current page according to init values
+        this._defineColumns(); // builds column objects
+        this._setSortColumns(); // set  current column order
         this.display();
     },
-    setInitTables: function(params){
+    /*
+    * adapt display to view port
+    */
+    adaptdisplay: function(display){
+        var oldmode = this.modecard;
+        if (this.mainDiv.width() < this.options.breakpoint){
+            this.modecard = true;
+        } else{
+            this.modecard = false;
+        }
+        if (display && oldmode != this.modecard){
+            if (!this.options.updateurl) {
+                this.reload();
+            }else{
+                this.callUrl();
+            }
+        }
+    },
+    /*
+    * callback on resize
+    */
+    resize: function(e) {
+        e.data.self.adaptdisplay(true);
+    },
+    /*
+    * Set new page url
+    */
+    callUrl: function() {
+        let url = window.location.origin + window.location.pathname + '?';
+        let params = new URLSearchParams(window.location.search);
+        if (params.has(this.options.getattribute)){
+            var jObj = JSON.parse(params.get(this.options.getattribute));
+        } else{
+            var jObj = {};
+        }
+        if (jObj[this.divid] == undefined){
+            jObj[this.divid] = {};
+        }
+        jObj[this.divid]['p'] = this._buildParams();
+        jObj[this.divid]['m'] = (this.modecard == true ? 'card' : 'table');
+        params.set(this.options.getattribute, JSON.stringify(jObj));
+        window.location.href = url + params.toString();
+    }, 
+    // reset table page to 1
+    resettablepage: function () {
+        if (this.selpage != null) {
+            this.selpage.children().first().prop('selected', true);
+        }
+        this.iCurrentPage = 1;
+        this.tableParams.start = 0;
+    },
+    // builds table
+    display: function () {
+        if (this.modecard){
+            this._displayCards();
+        } else {
+            this._displayTable();
+        }
+        this.resetOrder(true);
+        this.reload();
+    },
+    // reload table data
+    reload: function () {
+        this._loadDataByAjax();
+    },
+    // gets column order
+    getColumnOrder: function (field, order){
+        if ( this.sortCells[field] != undefined && this.sortCells[field][order] != undefined){
+            return this.sortCells[field][order];
+        }
+        return '';
+    }, 
+    // reset table order
+    resetOrder: function (show) {
+        if (show == undefined){
+            show = false;
+        }
+        for (var i = 0; i < this.columns.length; i++) {
+            this.columns[i].resetOrder();
+        }
+        if (show){
+            let name = '';
+            let sortorder = '';
+            if (this.tableParams.sortBy != ''){
+                let sortBy = this.tableParams.sortBy;
+                sortBy = sortBy.split(';')[0].split(':');
+                name = sortBy[0];
+                sortorder = sortBy[1];     
+            }
+            if (name != '' && this.columnnames[name] != undefined &&  this.columnnames[name].options.sortable){
+                this.columnnames[name].sortStatus = (sortorder == 'asc' ? ASC : DESC);
+                this.columnnames[name].displayarrows();
+                this.currentcolumnsort = name;
+                this.currentorder = this.columnnames[name].sortStatus;
+            } else {
+                this.columnnames[this.defaultcolumn].sortStatus = this.defaultorder
+                this.columnnames[this.defaultcolumn].displayarrows();;
+                this.tableParams.sortBy = this.getColumnOrder(this.defaultcolumn, this.defaultorder);
+                this.currentcolumnsort = this.defaultcolumn;
+                this.currentorder = this.defaultorder;
+            }
+        }
+    },
+    // apply action to selected items
+    applyaction: function(action) {
+        for (var i = 0; i < this.selectors.length; i++) {
+            if (this.selectors[i].prop('checked')) {
+                action(this.data[i]);
+            }
+        }
+    },
+    // PRIVATE FUNCTIONS
+    /*
+    * set table parameters, either from table history or with default values
+    * @params params table parameters
+    */
+    _setInitTables: function(params){
         if (params.p == undefined){
             this.tableParams = {
                 itemsperpage : this.options.itemsperpage, 
@@ -660,7 +787,10 @@ const TableBuilder = {
             }
         }
     },
-    setSortColumns: function(){
+    /*
+    * set  current column order
+    */
+    _setSortColumns: function(){
         var pars = this.tableParams.sortBy.split(';');
         if (Array.isArray(pars)){
             pars = pars[0].split(':');
@@ -670,70 +800,91 @@ const TableBuilder = {
         this.currentcolumnsort = pars[0];
         this.currentorder = pars[1] == 'asc' ? ASC : DESC;;   
     },
-    adaptdisplay: function(display){
-        var oldmode = this.modecard;
-        if (this.mainDiv.width() < this.options.breakpoint){
-            this.modecard = true;
-        } else{
-            this.modecard = false;
-        }
-        if (display && oldmode != this.modecard){
-            if (!this.options.updateurl) {
-                this.reload();
-            }else{
-                this.callUrl();
-            }
-        }
-    },
-    resize: function(e) {
-        e.data.self.adaptdisplay(true);
-    },
-    setCurrentPage: function(){
+    /*
+    * define current page according to init values
+    */
+    _setCurrentPage: function(){
         if (this.tableParams.start == 0){
             this.iCurrentPage = 1;
         } else {
             this.iCurrentPage = (this.tableParams.start / this.tableParams.itemsperpage) + 1;
         }
     },
-    callUrl: function() {
-        let url = window.location.origin + window.location.pathname + '?';
-        let params = new URLSearchParams(window.location.search);
-        if (params.has(this.options.getattribute)){
-            var jObj = JSON.parse(params.get(this.options.getattribute));
-        } else{
-            var jObj = {};
-        }
-        if (jObj[this.divid] == undefined){
-            jObj[this.divid] = {};
-        }
-        jObj[this.divid]['p'] = this.buildParams();
-        jObj[this.divid]['m'] = (this.modecard == true ? 'card' : 'table');
-        params.set(this.options.getattribute, JSON.stringify(jObj));
-        window.location.href = url + params.toString();
-    }, 
-    // image to be displayed on table load
-    buildAjaxImg: function () {
+     // image to be displayed on table load
+    _buildAjaxImg: function () {
         return '<em class="' + this.options.ajaximgname + '"></em>';
     },
+    // build table buttons
+    _doButtons: function(){
+        var toggle = $('<td/>').addClass(this.options.togglebtnclass);
+        var buttondiv = $('<div/>').addClass("btn-group");
+        if (this.showcardmode){
+            this.modeTableBtn = $('<em>').attr('id', this.divid + '_mode_table_btn').attr('type', 'button')
+                .addClass(this.options.modetablebtn).attr('title', this.options.tableModeLabel).on('click', {self: this, modecard: false}, this._switchMode);
+            this.modeCardBtn = $('<em>').attr('id', this.divid + '_mode_card_btn').attr('type', 'button').
+                addClass(this.options.modecardbtn).attr('title', this.options.cardModeLabel).on('click', {self: this, modecard: true}, this._switchMode);
+            if (this.modecard){
+                this.modeCardBtn.hide();
+            }else{
+                this.modeTableBtn.hide();
+            }
+        }
+        buttondiv.append(this.modeTableBtn).append(this.modeCardBtn);
+        if (this.options.buildfilters){
+            this.filterBtn = $('<em/>').addClass(this.options.filterbtn).attr('type', 'button').attr('title', this.options.togglefilters).on('click', {self: this}, this._togglefilters);
+            this.heads.append(this.filterdiv);
+            buttondiv.append(this.filterBtn);
+        }
+        if (this.modecard){
+            this._doSortButton(buttondiv);
+        }
+        toggle.append(buttondiv);
+        return toggle;
+    },
+    // build sort button
+    _doSortButton: function(div){
+        this.sortBtn = $('<em/>').addClass(this.options.sortbtn).attr("data-bs-toggle", "dropdown");
+        const ul = $('<ul/>').addClass('TableBuilderSort dropdown-menu');
+        const self = this;
+        for (var field in this.sortCells){
+            $.each([ASC, DESC], function(i, order){
+                var arrow = $('<em/>').addClass(order == ASC ? self.options.uparrow : self.options.downarrow);
+                var li = $('<li/>');
+                var a = $('<a/>').addClass("dropdown-item").attr('href', '#').append(self.columnnames[field].options.title + ' ').append(arrow).
+                    on('click', {self : self, sortstr : self.sortCells[field][order], field : field, order: order}, self._cardSort);
+                if (self.currentcolumnsort == field && self.currentorder == order){
+                    li.addClass('active');
+                }
+                li.append(a);''
+                ul.append(li);
+            });
+        }
+        div.append(this.sortBtn).append(ul);
+        
+    },
+    // build search TD
+    _doSearchTD: function(){
+        this.searchinput = $('<input/>').attr('type', 'text').attr('id', this.divid + '_searchinput')
+                    .attr('placeholder', this.options.searchLabel).addClass(this.options.searchinputclass).val(this.tableParams.searchTerm);
+        this.searchinput.on('keyup', {self: this}, this._searchInputChange);
+        let xicon = $('<em/>').addClass("fa-solid fa-circle-xmark");
+        let resetButton = $('<button/>').addClass(this.options.searchresetbuttonclass).attr('type', 'button').attr('id', this.divid + '_searchresetbtn')
+                .attr('title', this.options.searchresetlabel).append(xicon).on('click', {self: this}, this._resetinputclick);
+        let resetbuttondiv = $('<div/>').addClass(this.options.searchresetbuttondivclass).append(resetButton);
+        let searchinputgrpclass = $('<div/>').addClass(this.options.searchinputgrpclass).append(this.searchinput).append(resetbuttondiv);
+        return $('<td></td>').attr('id', this.divid + '_search').addClass(this.options.searchdivclass).append(searchinputgrpclass);
+    },
     // reset search input on click
-    resetsearchterm: function () {
+    _resetsearchterm: function () {
         if (this.searchinput != null) {
             this.searchinput.val('');
         }
         this.tableParams.searchTerm = '';
     },
-    // reset table page to 1
-    resettablepage: function () {
-        if (this.selpage != null) {
-            this.selpage.children().first().prop('selected', true);
-        }
-        this.iCurrentPage = 1;
-        this.tableParams.start = 0;
-    },
     // reset input click
-    resetinputclick: function (event) {
+    _resetinputclick: function (event) {
         var self = event.data.self;
-        self.resetsearchterm();
+        self._resetsearchterm();
         self.resettablepage();
         if (!self.options.updateurl) {
             self.reload();
@@ -741,7 +892,10 @@ const TableBuilder = {
             self.callUrl();
         }
     },
-    switchMode: function(event){
+    /*
+    * callback to switch modes
+    */
+    _switchMode: function(event){
         var self = event.data.self;
         self.modecard = event.data.modecard;
         if (self.modecard){
@@ -757,24 +911,40 @@ const TableBuilder = {
             self.callUrl();
         }
     },
-    dofilterdivid: function() {
+     /*
+    * callback to sort cards
+    */
+    _cardSort: function(event){
+        self = event.data.self;
+        self.tableParams.sortBy = event.data.sortstr;
+        self.currentcolumnsort = event.data.field;
+        self.currentorder = event.data.order;
+        if (!self.options.updateurl) {
+            self.reload();
+        }else{
+            self.callUrl();
+        }
+    },
+    /*
+    * build filter div id
+    */
+    _dofilterdivid: function() {
         if (this.options.filterdivid != undefined){
             return '#' + this.options.filterdivid;
         }else {
             return '#' + this.divid + '_filters';
         }
     },
-    togglefilters: function(event){
-        event.data.self.filterdiv.toggle();
-    },
-    resetdisplay: function(){
+     // empty table div
+    _resetdisplay: function(){
         if (this.options.buildfilters){
-            this.filterdiv = $(this.dofilterdivid());
+            this.filterdiv = $(this._dofilterdivid());
             this.filterdiv.hide().insertAfter(this.mainDiv);
         }
         this.mainDiv.empty();
     },
-    printBeforeTable: function(){
+     // print table headers
+    _printBeforeTable: function(){
         let headline = $('<tr></tr>');
         let table = $('<table></table>').attr('id', this.divid + '_beforetable').addClass(this.options.headersclass).append(headline);
         let inputCsrf = $('<input/>').attr('type', 'hidden').attr('id', this.tableid + '_csrf').val(this.options.csrf);
@@ -787,75 +957,10 @@ const TableBuilder = {
         headline.append(this.toggletd).append(this.paginationtd);
         this.mainDiv.append(this.heads);
     },
-    _doButtons: function(){
-        var toggle = $('<td/>').addClass(this.options.togglebtnclass);
-        var buttondiv = $('<div/>').addClass("btn-group");
-        if (this.showcardmode){
-            this.modeTableBtn = $('<em>').attr('id', this.divid + '_mode_table_btn').attr('type', 'button')
-                .addClass(this.options.modetablebtn).attr('title', this.options.tableModeLabel).on('click', {self: this, modecard: false}, this.switchMode);
-            this.modeCardBtn = $('<em>').attr('id', this.divid + '_mode_card_btn').attr('type', 'button').
-                addClass(this.options.modecardbtn).attr('title', this.options.cardModeLabel).on('click', {self: this, modecard: true}, this.switchMode);
-            if (this.modecard){
-                this.modeCardBtn.hide();
-            }else{
-                this.modeTableBtn.hide();
-            }
-        }
-        buttondiv.append(this.modeTableBtn).append(this.modeCardBtn);
-        if (this.options.buildfilters){
-            this.filterBtn = $('<em/>').addClass(this.options.filterbtn).attr('type', 'button').attr('title', this.options.togglefilters).on('click', {self: this}, this.togglefilters);
-            this.heads.append(this.filterdiv);
-            buttondiv.append(this.filterBtn);
-        }
-        if (this.modecard){
-            this._doSortButton(buttondiv);
-        }
-        toggle.append(buttondiv);
-        return toggle;
-    },
-    _doSortButton: function(div){
-        this.sortBtn = $('<em/>').addClass(this.options.sortbtn).attr("data-bs-toggle", "dropdown");
-        const ul = $('<ul/>').addClass('TableBuilderSort dropdown-menu');
-        const self = this;
-        for (var field in this.sortCells){
-            $.each([ASC, DESC], function(i, order){
-                var arrow = $('<em/>').addClass(order == ASC ? self.options.uparrow : self.options.downarrow);
-                var li = $('<li/>');
-                var a = $('<a/>').addClass("dropdown-item").attr('href', '#').append(self.columnnames[field].options.title + ' ').append(arrow).
-                    on('click', {self : self, sortstr : self.sortCells[field][order], field : field, order: order}, self.cardSort);
-                if (self.currentcolumnsort == field && self.currentorder == order){
-                    li.addClass('active');
-                }
-                li.append(a);''
-                ul.append(li);
-            });
-        }
-        div.append(this.sortBtn).append(ul);
-        
-    },
-    _doSearchTD: function(){
-        this.searchinput = $('<input/>').attr('type', 'text').attr('id', this.divid + '_searchinput')
-                    .attr('placeholder', this.options.searchLabel).addClass(this.options.searchinputclass).val(this.tableParams.searchTerm);
-        this.searchinput.on('keyup', {self: this}, this.searchInputChange);
-        let xicon = $('<em/>').addClass("fa-solid fa-circle-xmark");
-        let resetButton = $('<button/>').addClass(this.options.searchresetbuttonclass).attr('type', 'button').attr('id', this.divid + '_searchresetbtn')
-                .attr('title', this.options.searchresetlabel).append(xicon).on('click', {self: this}, this.resetinputclick);
-        let resetbuttondiv = $('<div/>').addClass(this.options.searchresetbuttondivclass).append(resetButton);
-        let searchinputgrpclass = $('<div/>').addClass(this.options.searchinputgrpclass).append(this.searchinput).append(resetbuttondiv);
-        return $('<td></td>').attr('id', this.divid + '_search').addClass(this.options.searchdivclass).append(searchinputgrpclass);
-    },
-    cardSort: function(event){
-        self = event.data.self;
-        self.tableParams.sortBy = event.data.sortstr;
-        self.currentcolumnsort = event.data.field;
-        self.currentorder = event.data.order;
-        if (!self.options.updateurl) {
-            self.reload();
-        }else{
-            self.callUrl();
-        }
-    },
-    printAfterTable: function(){
+    /*
+    * print table footers
+    */
+    _printAfterTable: function(){
         let bottomline = $('<tr></tr>');
         this.bottoms = $('<table></table>').attr('id', this.divid + '_aftertable').addClass(this.options.bottomclass).append(bottomline);
         this.paginationtd2 = $('<td></td>').attr('id', this.divid + '_pagination2').addClass(this.options.paginationclass);
@@ -866,9 +971,14 @@ const TableBuilder = {
         bottomline.append(this.paginationtd2);
         this.mainDiv.append(this.bottoms);
     },
-    displayTable: function(){
-        this.resetdisplay();
-        this.printBeforeTable();
+    // callback to toggle filter div
+    _togglefilters: function(event){
+        event.data.self.filterdiv.toggle();
+    },
+    // build table
+    _displayTable: function(){
+        this._resetdisplay();
+        this._printBeforeTable();
         let newtable = $('<table></table>');
         newtable.attr('id', this.tableid);
         newtable.addClass(this.options.tableClass);
@@ -881,36 +991,23 @@ const TableBuilder = {
         newtable.append(this.tableHead);
         newtable.append(tableFoot);
         newtable.append(this.tableBody);
-        this.buildHead();
+        this._buildHead();
         this.mainDiv.append(newtable);
-        this.printAfterTable();
-        this.doItemsPerPageChoice();
+        this._printAfterTable();
+        this._doItemsPerPageChoice();
     },
-    displayCards : function () {
-        this.resetdisplay();
-        this.printBeforeTable();
+     // build table cards
+    _displayCards : function () {
+        this._resetdisplay();
+        this._printBeforeTable();
         this.tableBody = $('<div/>').attr('id', this.tableid).addClass(this.options.cardgroupclass);
         this.tableFoot = $('<div/>').addClass(this.options.cardfooter);
         this.mainDiv.append(this.tableBody).append(this.tableFoot);
-        this.printAfterTable();
-        this.doItemsPerPageChoice();
-    },
-    // builds table
-    display: function () {
-        if (this.modecard){
-            this.displayCards();
-        } else {
-            this.displayTable();
-        }
-        this.resetOrder(true);
-        this.reload();
-    },
-    // reload table data
-    reload: function () {
-        this.loadDataByAjax();
+        this._printAfterTable();
+        this._doItemsPerPageChoice();
     },
     // event on items per page change
-    doItemsPerPageChoice: function () {
+    _doItemsPerPageChoice: function () {
         if (
                 this.options.itemsperpage > 0 &&
                 this.options.pagechoices != undefined &&
@@ -925,14 +1022,14 @@ const TableBuilder = {
                 }
                 newsel2.append(newopt2);
             }
-            newsel2.on('change', {self: this}, this.changeItemsPerPage);
+            newsel2.on('change', {self: this}, this._changeItemsPerPage);
             this.tableFootItemsPerPage.append(newsel2);
             let lbl = $('<span></span>').html(this.options.eltsParPageLabel);
             this.tableFootItemsPerPage.append(lbl);
         }
     },
-    // event on search input change everytime a character is added/removes
-    searchInputChange: function (event) {
+     // event on search input change everytime a character is added/removes
+   _searchInputChange: function (event) {
         var self = event.data.self;
         self.tableParams.searchTerm = self.searchinput.val();
         self.resettablepage();
@@ -943,7 +1040,7 @@ const TableBuilder = {
         }
     },
     // builds columns object
-    defineColumns: function () {
+    _defineColumns: function () {
         if (this.cols.length > 0) {
             for (var i = 0; i < this.cols.length; i++) {
                 switch (this.cols[i].type) {
@@ -1000,7 +1097,8 @@ const TableBuilder = {
             throw 'No cols';
         }
     },
-    addColumnOrder: function (obj) {
+     // adds column order according to column
+    _addColumnOrder: function (obj) {
         if (obj.options.sortable == true) {
             this.sortCells[obj.mapToData] = [];
             if (obj.options.customAsc != undefined) {
@@ -1015,14 +1113,8 @@ const TableBuilder = {
             }
         }
     },
-    getColumnOrder: function (field, order){
-        if ( this.sortCells[field] != undefined && this.sortCells[field][order] != undefined){
-            return this.sortCells[field][order];
-        }
-        return '';
-    }, 
     // build table heads
-    buildHead: function () {
+    _buildHead: function () {
         this.tableHead.html('');
         let newline = $('<tr></tr>');
         newline.attr('id', this.tableid + "_head")
@@ -1032,7 +1124,7 @@ const TableBuilder = {
             newth.attr('width', '20px');
             let newChk = $('<input/>').attr('id', this.tableid + '_chkbox_collchk');
             newChk.attr('type', 'checkbox').attr('title', this.options.chkheadlabel);
-            newChk.on('click', {self: this}, this.onChkboxHeaderClick);
+            newChk.on('click', {self: this}, this._onChkboxHeaderClick);
             newth.append(newChk);
             newline.append(newth);
         }
@@ -1041,38 +1133,8 @@ const TableBuilder = {
         }
         this.tableHead.append(newline);
     },
-    // reset table order
-    resetOrder: function (show) {
-        if (show == undefined){
-            show = false;
-        }
-        for (var i = 0; i < this.columns.length; i++) {
-            this.columns[i].resetOrder();
-        }
-        if (show){
-            let name = '';
-            let sortorder = '';
-            if (this.tableParams.sortBy != ''){
-                let sortBy = this.tableParams.sortBy;
-                sortBy = sortBy.split(';')[0].split(':');
-                name = sortBy[0];
-                sortorder = sortBy[1];     
-            }
-            if (name != '' && this.columnnames[name] != undefined &&  this.columnnames[name].options.sortable){
-                this.columnnames[name].sortStatus = (sortorder == 'asc' ? ASC : DESC);
-                this.columnnames[name].displayarrows();
-                this.currentcolumnsort = name;
-                this.currentorder = this.columnnames[name].sortStatus;
-            } else {
-                this.columnnames[this.defaultcolumn].sortStatus = this.defaultorder
-                this.columnnames[this.defaultcolumn].displayarrows();;
-                this.tableParams.sortBy = this.getColumnOrder(this.defaultcolumn, this.defaultorder);
-                this.currentcolumnsort = this.defaultcolumn;
-                this.currentorder = this.defaultorder;
-            }
-        }
-    },
-    buildSelector: function(i){
+    // builds line selector
+    _buildSelector: function(i){
         let newChk = $('<input/>').attr('id', this.tableid + '_chkboxln_' + i);
         newChk.addClass(this.tableid + '_lineChkBox');
         newChk.attr('type', 'checkbox').attr('title', this.options.selectelement);
@@ -1080,7 +1142,7 @@ const TableBuilder = {
         return newChk;
     },
     // build data lines
-    printDataLine: function () {
+    _printDataLine: function () {
         this.tableBody.html('');
         this.selectors = [];
         var trigger = '';
@@ -1098,7 +1160,7 @@ const TableBuilder = {
             if (this.options.addselectline) {
                 let newtd = $('<td></td>');
                 newtd.attr('id', this.tableid + '_dataline_' + i + '_chktd');
-                newtd.append(this.buildSelector(i));
+                newtd.append(this._buildSelector(i));
                 newline.append(newtd);
             }
             for (var j = 0; j < this.columns.length; j++) {
@@ -1107,7 +1169,8 @@ const TableBuilder = {
             newline.appendTo(this.tableBody);
         }
     },
-    printDataCards : function() {
+    // print cards
+    _printDataCards : function() {
         this.tableBody.html('');
         var trigger = '';
         if (this.options.rowcontextualtrigger != undefined && this.options.rowcontextualtrigger.length > 0) {
@@ -1129,7 +1192,7 @@ const TableBuilder = {
                 }
                 var start = 0;
                 if (this.options.addselectline) {
-                    let chk = $('<span>').attr('id', this.tableid + '_dataline_' + i + '_chktd').addClass(this.options.cardselector).append(this.buildSelector(i));
+                    let chk = $('<span>').attr('id', this.tableid + '_dataline_' + i + '_chktd').addClass(this.options.cardselector).append(this._buildSelector(i));
                     newCardContent.append(chk).append(this.columns[0].builddata(newCardContent, i, this.data[i]));
                     start++;
                 }
@@ -1143,17 +1206,17 @@ const TableBuilder = {
         }
     },
     // build table footer
-    printFooter: function (str) {
+    _printFooter: function (str) {
         this.tableFoot.html(str);
     },
     // event if column header is clicked
-    onChkboxHeaderClick: function (event) {
+    _onChkboxHeaderClick: function (event) {
         $('.' + event.data.self.tableid + '_lineChkBox').each(function (ln_num) {
             this.checked = event.currentTarget.checked;
         });
     },
     // select a new page to display
-    selectpage: function (i) {
+    _selectpage: function (i) {
         this.iCurrentPage = i;
         this.tableParams.start = (this.iCurrentPage * this.options.itemsperpage) - this.options.itemsperpage;
         if (!this.options.updateurl) {
@@ -1163,7 +1226,7 @@ const TableBuilder = {
         }
     },
     // do pagination div
-    doPagination: function () {
+    _doPagination: function () {
         if (this.options.itemsperpage > 0) {
             this.paginationtd.html('');
             this.paginationtd2.html('');
@@ -1175,7 +1238,7 @@ const TableBuilder = {
                         .attr('type', "button")
                         .addClass("btn btn-default")
                         .on('click', {self: this}, function (event) {
-                            event.data.self.selectpage(1)
+                            event.data.self._selectpage(1)
                         })
                         .append($('<em/>').addClass(this.options.dblleftarrow));
                 maingrp.append(dblleftbtn);
@@ -1185,7 +1248,7 @@ const TableBuilder = {
                         .attr('type', "button")
                         .addClass("btn btn-default")
                         .on('click', {self: this}, function (event) {
-                            event.data.self.selectpage(event.data.self.iCurrentPage - 1)
+                            event.data.self._selectpage(event.data.self.iCurrentPage - 1)
                         }).append($('<em/>').addClass(this.options.leftarrow));
                 maingrp.append(leftbtn);
             }
@@ -1200,7 +1263,7 @@ const TableBuilder = {
                     this.selpage.append(newopt);
                 }
                 this.selpage.on('change', {self: this}, function (event) {
-                    event.data.self.selectpage($(this).children('option:selected').val());
+                    event.data.self._selectpage($(this).children('option:selected').val());
                 });
                 selgrp.append(this.selpage);
                 maingrp.append(selgrp);
@@ -1210,7 +1273,7 @@ const TableBuilder = {
                         .attr('type', "button")
                         .addClass("btn btn-default")
                         .on('click', {self: this}, function (event) {
-                            event.data.self.selectpage(event.data.self.iCurrentPage + 1)
+                            event.data.self._selectpage(event.data.self.iCurrentPage + 1)
                         }).append($('<em/>').addClass(this.options.rightarrow));
                 maingrp.append(rightbtn);
             }
@@ -1219,7 +1282,7 @@ const TableBuilder = {
                         .attr('type', "button")
                         .addClass("btn btn-default")
                         .on('click', {self: this}, function (event) {
-                            event.data.self.selectpage(event.data.self.iNbPages)
+                            event.data.self._selectpage(event.data.self.iNbPages)
                         }).append($('<em/>').addClass(this.options.dblrightarrow));
                 maingrp.append(dblrightbtn);
             }
@@ -1230,7 +1293,7 @@ const TableBuilder = {
         }
     },
     // event if items per page changed
-    changeItemsPerPage: function (event) {
+    _changeItemsPerPage: function (event) {
         var self = event.data.self;
         self.options.itemsperpage = $(this).children('option:selected').val();
         self.resettablepage();
@@ -1244,41 +1307,38 @@ const TableBuilder = {
             self.callUrl();
         }
     },
-    applyaction: function(action) {
-        for (var i = 0; i < this.selectors.length; i++) {
-            if (this.selectors[i].prop('checked')) {
-                action(this.data[i]);
-            }
-        }
+     // builds load image
+    _putLoadImage: function(){
+        this.tableBody.html('<tr><td colspan="' + this.colspan + '">' + this._buildAjaxImg() + '</td></tr>')
     },
-    putLoadImage: function(){
-        this.tableBody.html('<tr><td colspan="' + this.colspan + '">' + this.buildAjaxImg() + '</td></tr>')
-    },
-    putErrorMessage: function(){
+    //display error message
+    _putErrorMessage: function(){
         if (this.modecard){
             this.tableBody.html('<p>' + this.options.ajaxerrormsg + '</p>');
         } else {
             this.tableBody.html('<tr><td colspan="' + this.colspan + '">' + this.options.ajaxerrormsg + '</td></tr>');
         }
     },
-    processData: function(data){
+    // process data retrieved by ajax
+    _processData: function(data){
         if (this.modecard ){
-            this.addCards(data);
+            this._addCards(data);
         } else {
-            this.addTableLines(data);
+            this._addTableLines(data);
         }
     },
-    addCards: function(data){
+    // add cards with data retrieved by ajax
+    _addCards: function(data){
         if (data.aLines.length > 0) {
             this.data = data.aLines;
             this.iTotalLines = data.iTotalLines;
-            this.doPagination();
-            this.printDataCards();
+            this._doPagination();
+            this._printDataCards();
             if (
                 data.sFooter !== undefined && (typeof data.sFooter == 'string' || data.sFooter instanceof String) &&
                 data.sFooter.length > 0
             ) {
-                this.printFooter(data.sFooter);
+                this._printFooter(data.sFooter);
             }
             if (this.options.aftertableload != undefined) {
                 this.options.aftertableload(this, data);
@@ -1287,17 +1347,18 @@ const TableBuilder = {
             this.tableBody.html('<div>' + this.options.nodatastr + '</div>');
         }
     },
-    addTableLines: function(data){
+    // add table lines with data retrieved by ajax
+    _addTableLines: function(data){
         if (data.aLines.length > 0) {
             this.data = data.aLines;
             this.iTotalLines = data.iTotalLines;
-            this.doPagination();
-            this.printDataLine();
+            this._doPagination();
+            this._printDataLine();
             if (
                 data.sFooter !== undefined && (typeof data.sFooter == 'string' || data.sFooter instanceof String) &&
                 data.sFooter.length > 0
             ) {
-                this.printFooter(data.sFooter);
+                this._printFooter(data.sFooter);
             }
             if (this.options.aftertableload != undefined) {
                 this.options.aftertableload(this, data);
@@ -1306,7 +1367,8 @@ const TableBuilder = {
             this.tableBody.html('<tr><td colspan="' + this.colspan + '">' + this.options.nodatastr + '</td></tr>');
         }
     },
-    buildParams: function() {
+     // build parameters 
+    _buildParams: function() {
         let myParams = null;
         if (this.options.paramsFunction != null) {
             myParams = $.extend({}, this.tableParams, this.options.paramsFunction(), this.options.additionalParams);
@@ -1316,12 +1378,11 @@ const TableBuilder = {
         return myParams;
     },
     // load data
-    loadDataByAjax: function () {
+    _loadDataByAjax: function () {
         var self = this;
-        
         $.ajax({
             url: self.url,
-            data: self.buildParams(),
+            data: self._buildParams(),
             encoding: self.options.encoding,
             type: 'post',
             dataType: 'json',
@@ -1337,19 +1398,19 @@ const TableBuilder = {
                     }
                 }
                 self.aTabsQueries.push(xhr);
-                self.putLoadImage();
+                self._putLoadImage();
             }
         }).done(function (data) {
             self.aTabsQueries.pop();
-            self.processData(data);
+            self._processData(data);
         }).fail(function (jqXHR, textStatus, errorThrown) {
             if (jqXHR.status == 419) {
                 location.reload();
             } else {
-                self.putErrorMessage();
+                self._putErrorMessage();
             }
         });
-    }
+    },
 };
 
 // table builder function

@@ -7,6 +7,10 @@ use Seblhaire\TableBuilder\Enums\ColumnType;
 
 /**
  * Action cell: buttons that trigger actions
+ * @property string $name object name in JS
+ * @property string $type column type
+ * @property string $dataBindTo  column name
+ * @property array $aOptions options array
  */
 final class ActionCell extends AbstractTableColumn {
 

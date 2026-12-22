@@ -10,6 +10,19 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Class that analyses parameters sent by Javascript table to the controller, and prepares data that must be returned
+ * @property int $nbLinesPerPage number of lines per page
+ * @property string $sortBy current order
+ * @property string $searchTerm search term
+ * @property int $start item to start
+ * @property array $aLines data lines
+ * @property int $iTotal item numbers
+ * @property string $sFooter table footer
+ * @property object $query database object
+ * @property bool $withtrashed include trashed items
+ * @property function $searchfunction where clauses
+ * @property array $methodsToDisplay methods that add iems to lines
+ * @property string $fieldsList fields to display
+ * @property array $additionalParameters additional parameters used to query
  */
 final class TableDataBuilder {
 
@@ -22,7 +35,7 @@ final class TableDataBuilder {
     private ?string $sFooter = null;
     private mixed $query = null;
     private bool $withtrashed = false;
-    private ?Closure$searchfunction = null;
+    private ?Closure $searchfunction = null;
     private array $methodsToDisplay = array();
     private ?string $fieldsList = null;
     private array $additionalParameters = [];
@@ -30,10 +43,8 @@ final class TableDataBuilder {
     /**
      * constructor
      *
-     * @param Request $request
+     * @param TableDataBuilderRequest $request
      *            request sent to controller by table
-     * @param array $othervalidationrules
-     *            validation rules for additional custom parameters sent by table
      */
     public function __construct(TableDataBuilderRequest $request){
         $validated = $request->validated();
@@ -54,7 +65,6 @@ final class TableDataBuilder {
      * enables / disables eloquent withTrashed method
      *
      * @param boolean $bval
-     *            on/office
      */
     public function setWithTrashed(bool $bval = true): void {
         $this->withtrashed = $bval;
@@ -135,8 +145,7 @@ final class TableDataBuilder {
     /**
      * sets database to query
      *
-     * @param
-     *            \Illuminate\Database\Eloquent\Model| or \Illuminate\Database\Eloquent\Builder $obj
+     * @param \Illuminate\Database\Eloquent\Model|\Illuminate\Database\Eloquent\Builder $obj
      * @throws \Exception
      */
     public function setQuery(mixed $obj) {
@@ -153,8 +162,7 @@ final class TableDataBuilder {
     /**
      * sets search function
      *
-     * @param function $fn
-     *            search function
+     * @param function $fn search function
      */
     public function setSearchFunction(Closure $fn) {
         $this->searchfunction = Closure::bind($fn, $this, get_class($this));
@@ -163,8 +171,7 @@ final class TableDataBuilder {
     /**
      * add data line if static data
      *
-     * @param array $aLine
-     *            table data
+     * @param array $aLine table data
      */
     public function addLine(array $aLine) : void{
         if (is_array($aLine)) {
@@ -199,8 +206,7 @@ final class TableDataBuilder {
     /**
      * sets a list of fields to retrieve from database, comma separated
      *
-     * @param string $sFieldLists
-     *            comma separated list of fields
+     * @param string $sFieldLists comma separated list of fields
      */
     public function setFields(string $sFieldLists): void {
         $this->fieldsList = $sFieldLists;
@@ -277,7 +283,6 @@ final class TableDataBuilder {
     /**
      * prepare static data: search, order, pagination
      *
-     * @return [type] [description]
      */
     private function buildStaticData(): void {
         $data = collect($this->aLines);

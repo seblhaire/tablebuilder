@@ -5,15 +5,17 @@ namespace Seblhaire\TableBuilder\Classes\Columns;
 /**
  * Generic table column object that contains common methods
  *
- * @author seb
+ * @property string $name object name in JS
+ * @property string $type column type
+ * @property string $dataBindTo  column name
+ * @property array $aOptions options array
  */
 abstract class AbstractTableColumn {
 
-    protected string $name = '';
+    protected string $name = ''; // 
     protected string $type = '';
-    protected ?string $dataBindTo = null;
-    protected ?array $aOptions = null;
-    protected ?array $aCheckOptions = null;
+    protected ?string $dataBindTo = null; // column name 
+    protected ?array $aOptions = null; // options array
 
     /**
      * javascript object name for column
