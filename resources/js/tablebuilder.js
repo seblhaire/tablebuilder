@@ -1082,7 +1082,7 @@ const TableBuilder = {
                 obj.attachOrder(this.columnIndex);
                 this.columns[this.columnIndex] = obj;
                 this.columnnames[obj.mapToData] = obj;
-                this.addColumnOrder(obj);
+                this._addColumnOrder(obj);
                 if (obj.options.defaultOrder != undefined && obj.options.defaultOrder != null){
                     this.defaultcolumn = obj.mapToData;
                     this.defaultorder = obj.options.defaultOrder == 'asc' ? ASC : DESC;
