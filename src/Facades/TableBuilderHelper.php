@@ -9,9 +9,9 @@ final class TableBuilderHelper extends Facade {
     /**
      * Builds a facade
      *
-     * @return string
+     * @return [type] [description]
      */
-    protected static function getFacadeAccessor(): string {
+    protected static function getFacadeAccessor() {
         return 'TableBuilderHelperService';
     }
 }
